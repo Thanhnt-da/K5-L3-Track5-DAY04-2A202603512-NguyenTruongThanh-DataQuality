@@ -8,7 +8,7 @@
 | Cơ quan và quyết định | … | … | … |
 | Chính sách và tiêu chuẩn | … | … | … |
 | Metadata và glossary | … | … | … |
-| Chất lượng dữ liệu | … | … | … |
+| Chất lượng dữ liệu | 4 | `capstone/chat-luong/quy-tac-cde.md`, `capstone/chat-luong/dq_rules.sql`, `capstone/chat-luong/sla.csv`, `ngay-04/nhat-ky-su-co.md`, `capstone/chat-luong/lineage-cot.md`, `capstone/chat-luong/hop-dong-chat-luong.md` | Tự động hóa chạy kiểm tra hàng ngày trên dữ liệu vận hành thật và theo dõi xu hướng giảm sự cố theo tháng để đạt mức 5 |
 | Bảo vệ dữ liệu cá nhân | … | … | … |
 
 Chiều nhóm muốn nâng trước khi hết khóa, và vì sao: …
