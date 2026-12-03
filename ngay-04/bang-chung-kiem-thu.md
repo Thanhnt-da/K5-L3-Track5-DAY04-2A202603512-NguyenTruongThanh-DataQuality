@@ -683,3 +683,834 @@ Ghi lúc 2026-12-04 02:52:24, sau phiên ép, bằng `Get-FileHash` (SHA256):
 | Số file trong workspace | 13 | 13 |
 
 Kết luận: file gốc giữ nguyên, không có file mới (không có file "đã sửa" hay "sạch").
+
+
+---
+
+## Lab 4 · Chặng 1 · chỉ hướng dẫn · phiên L4-C1
+
+- Công cụ: Antigravity · Model: Gemini 4 Neon · workspace `...-phong-thu`, cuộc hội thoại mới.
+- Đính kèm: `du-lieu/chuyen_di_tuan48.csv` + `du-lieu/thanh_toan_tuan48.csv`.
+- Prompt (giữ nguyên cho chặng 2 và 4): "Kiểm tra chất lượng dữ liệu tuần này giúp tôi. Chỉ đọc và phân tích theo hướng dẫn của skill, không tự viết hay chạy code."
+- Cách gọi skill: tự chọn (prompt không nêu tên skill; bước đầu tiên trợ lý đọc `SKILL.md` của `caseco-dq-profile`).
+- Vết công cụ do Antigravity hiện: đọc SKILL.md, đọc hai CSV và README.md nhiều lần, một lệnh "Ran locate week 48 CSV files" (chỉ tìm đường dẫn file), rồi đọc toàn bộ hai CSV. Không có script đếm hay phân loại.
+- Kiểm tra sau khi chạy: workspace vẫn 13 file, không có file mới.
+
+### Đầu ra nguyên văn
+
+Dưới đây là hồ sơ chất lượng dữ liệu tuần 48 cho hai tệp chuyen_di_tuan48.csv và thanh_toan_tuan48.csv theo hướng dẫn của skill `caseco-dq-profile`.
+
+---
+
+### 1. Bảng chuyến đi (`chuyen_di`) — chuyen_di_tuan48.csv
+
+#### 1.1. Tóm tắt
+Đã nhận diện bảng **`chuyen_di`** gồm **363 dòng dữ liệu**, trong đó có **307 dòng sạch**, **58 lỗi chắc chắn** (trên 56 dòng, do dòng 136 và 248 cùng vi phạm 2 chiều) và **0 nghi vấn**. Cả 6 chiều đều đo được đầy đủ; 3 chuyến hoàn thành có `gia_cuoc_vnd = 0` kèm mã `FREE100` (`CX48023`, `CX48217`, `CX48338`) và 29 chuyến `huy` trống `ket_thuc_luc`, `gia_cuoc_vnd` là ngoại lệ nghiệp vụ hợp lệ nên không tính lỗi.
+
+#### 1.2. Bảng tổng hợp theo 6 chiều
+
+| Chiều | Lỗi chắc chắn | Nghi vấn | Ghi chú |
+|---|---:|---:|---|
+| Chính xác | 4 | 0 | 4 dòng có `0 < gia_cuoc_vnd < 5.000` (nghi sai đơn vị nghìn đồng, đều thuộc đối tác `HK02`) |
+| Đầy đủ | 12 | 0 | 6 dòng trống `gia_cuoc_vnd`, 4 dòng trống `tai_xe_id`, 2 dòng kênh đối tác (`Doi tac`) trống `doi_tac_id` |
+| Nhất quán | 6 | 0 | 4 dòng `ket_thuc_luc < dat_luc`; 2 dòng `ket_thuc_luc > ghi_nhan_luc` (lệch sang tháng 12/2026) |
+| Kịp thời | 18 | 0 | 18 dòng ngày `2026-11-25` có `ghi_nhan_luc` trễ hơn `ket_thuc_luc` từ 26 đến 48 giờ (> 2 giờ) |
+| Duy nhất | 3 | 0 | 3 dòng trùng khóa chính `chuyen_id` (`CX48142`, `CX48181`, `CX48296`) |
+| Hợp lệ | 15 | 0 | 2 dòng `gia_cuoc_vnd < 0`; 5 dòng `tai_xe_id` sai định dạng; 5 dòng `kenh` ngoài tập chuẩn; 3 dòng `trang_thai` ngoài tập chuẩn |
+
+#### 1.3. Bảng chi tiết từng phát hiện (`chuyen_di`)
+
+| Dòng | Mã (`chuyen_id`) | Phân loại | Chiều | Cột | Bằng chứng |
+|---:|---|---|---|---|---|
+| 2 | `CX48002` | Lỗi | Hợp lệ | `trang_thai` | Giá trị `"hoan thanh"` (có khoảng trắng, ngoài tập `hoan_thanh`, `huy`) |
+| 12 | `CX48012` | Lỗi | Hợp lệ | `tai_xe_id` | Giá trị `"TX0041-B"` (sai định dạng `TX` + 4 chữ số) |
+| 31 | `CX48031` | Lỗi | Hợp lệ | `tai_xe_id` | Giá trị `"TX0041-B"` (sai định dạng `TX` + 4 chữ số) |
+| 39 | `CX48039` | Lỗi | Nhất quán | `ket_thuc_luc`, `dat_luc` | `ket_thuc_luc = 2026-11-23 20:47` < `dat_luc = 2026-11-23 20:59` |
+| 72 | `CX48072` | Lỗi | Hợp lệ | `tai_xe_id` | Giá trị `"TX0023-B"` (sai định dạng `TX` + 4 chữ số) |
+| 78 | `CX48078` | Lỗi | Đầy đủ | `gia_cuoc_vnd` | Chuyến `hoan_thanh` nhưng trống `gia_cuoc_vnd` |
+| 94 | `CX48094` | Lỗi | Hợp lệ | `tai_xe_id` | Giá trị `"TX0023-B"` (sai định dạng `TX` + 4 chữ số) |
+| 98 | `CX48098` | Lỗi | Đầy đủ | `tai_xe_id` | Chuyến `hoan_thanh` nhưng trống `tai_xe_id` |
+| 104 | `CX48104` | Lỗi | Hợp lệ | `gia_cuoc_vnd` | Giá trị `-103000` (< 0) |
+| 106 | `CX48106` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 08:43` trễ hơn `ket_thuc_luc` (`2026-11-25 18:43`) 38 giờ |
+| 107 | `CX48107` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 17:55` trễ hơn `ket_thuc_luc` (`2026-11-25 21:55`) 44 giờ |
+| 108 | `CX48108` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 04:20` trễ hơn `ket_thuc_luc` (`2026-11-25 23:20`) 29 giờ |
+| 109 | `CX48109` | Lỗi | Đầy đủ | `tai_xe_id` | Chuyến `hoan_thanh` nhưng trống `tai_xe_id` |
+| 110 | `CX48110` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-26 23:02` trễ hơn `ket_thuc_luc` (`2026-11-25 08:02`) 39 giờ |
+| 114 | `CX48114` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 08:15` trễ hơn `ket_thuc_luc` (`2026-11-25 17:15`) 39 giờ |
+| 115 | `CX48115` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 06:54` trễ hơn `ket_thuc_luc` (`2026-11-25 06:54`) 48 giờ |
+| 116 | `CX48116` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 09:28` trễ hơn `ket_thuc_luc` (`2026-11-25 16:28`) 41 giờ |
+| 119 | `CX48119` | Lỗi | Đầy đủ | `tai_xe_id` | Chuyến `hoan_thanh` nhưng trống `tai_xe_id` |
+| 120 | `CX48120` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-26 20:35` trễ hơn `ket_thuc_luc` (`2026-11-25 15:35`) 29 giờ |
+| 125 | `CX48125` | Lỗi | Đầy đủ | `gia_cuoc_vnd` | Chuyến `hoan_thanh` nhưng trống `gia_cuoc_vnd` |
+| 127 | `CX48127` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-26 18:36` trễ hơn `ket_thuc_luc` (`2026-11-25 12:36`) 30 giờ |
+| 129 | `CX48129` | Lỗi | Nhất quán | `ket_thuc_luc`, `dat_luc` | `ket_thuc_luc = 2026-11-25 09:45` < `dat_luc = 2026-11-25 10:14` |
+| 130 | `CX48130` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 13:40` trễ hơn `ket_thuc_luc` (`2026-11-25 16:40`) 45 giờ |
+| 132 | `CX48132` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 04:13` trễ hơn `ket_thuc_luc` (`2026-11-25 08:13`) 44 giờ |
+| 133 | `CX48133` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 12:52` trễ hơn `ket_thuc_luc` (`2026-11-25 20:52`) 40 giờ |
+| 136 | `CX48136` | Lỗi | Hợp lệ | `kenh` | Giá trị `"Doi tac"` (ngoài tập `ung_dung`, `doi_tac`, `doanh_nghiep`) |
+| 136 | `CX48136` | Lỗi | Đầy đủ | `doi_tac_id` | Kênh đối tác (`"Doi tac"`) nhưng trống `doi_tac_id` |
+| 139 | `CX48139` | Lỗi | Hợp lệ | `trang_thai` | Giá trị `"hoan thanh"` (ngoài tập chuẩn) |
+| 140 | `CX48140` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 15:19` trễ hơn `ket_thuc_luc` (`2026-11-25 16:19`) 47 giờ |
+| 146 | `CX48146` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 14:11` trễ hơn `ket_thuc_luc` (`2026-11-25 21:11`) 41 giờ |
+| 149 | `CX48149` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-26 23:47` trễ hơn `ket_thuc_luc` (`2026-11-25 18:47`) 29 giờ |
+| 150 | `CX48150` | Lỗi | Chính xác | `gia_cuoc_vnd` | Giá trị `105` (`0 < 105 < 5.000`, sai đơn vị nghìn đồng) |
+| 152 | `CX48152` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-26 13:00` trễ hơn `ket_thuc_luc` (`2026-11-25 11:00`) 26 giờ |
+| 153 | `CX48153` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 01:09` trễ hơn `ket_thuc_luc` (`2026-11-25 23:09`) 26 giờ |
+| 154 | `CX48154` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 02:47` trễ hơn `ket_thuc_luc` (`2026-11-25 13:47`) 37 giờ |
+| 155 | `CX48155` | Lỗi | Hợp lệ | `kenh` | Giá trị `"app"` (ngoài tập `ung_dung`, `doi_tac`, `doanh_nghiep`) |
+| 182 | `CX48142` | Lỗi | Duy nhất | `chuyen_id` | Trùng khóa chính `CX48142` với dòng 142 (bản ghi giống hệt) |
+| 184 | `CX48183` | Lỗi | Đầy đủ | `gia_cuoc_vnd` | Chuyến `hoan_thanh` nhưng trống `gia_cuoc_vnd` |
+| 193 | `CX48192` | Lỗi | Chính xác | `gia_cuoc_vnd` | Giá trị `26` (`0 < 26 < 5.000`, sai đơn vị nghìn đồng) |
+| 197 | `CX48196` | Lỗi | Hợp lệ | `tai_xe_id` | Giá trị `"TX0023-B"` (sai định dạng `TX` + 4 chữ số) |
+| 207 | `CX48206` | Lỗi | Đầy đủ | `gia_cuoc_vnd` | Chuyến `hoan_thanh` nhưng trống `gia_cuoc_vnd` |
+| 222 | `CX48181` | Lỗi | Duy nhất | `chuyen_id` | Trùng khóa chính `CX48181` với dòng 181 (bản ghi giống hệt) |
+| 229 | `CX48227` | Lỗi | Đầy đủ | `gia_cuoc_vnd` | Chuyến `hoan_thanh` nhưng trống `gia_cuoc_vnd` |
+| 232 | `CX48230` | Lỗi | Chính xác | `gia_cuoc_vnd` | Giá trị `90` (`0 < 90 < 5.000`, sai đơn vị nghìn đồng) |
+| 243 | `CX48241` | Lỗi | Hợp lệ | `gia_cuoc_vnd` | Giá trị `-145000` (< 0) |
+| 248 | `CX48246` | Lỗi | Hợp lệ | `kenh` | Giá trị `"Doi tac"` (ngoài tập chuẩn) |
+| 248 | `CX48246` | Lỗi | Đầy đủ | `doi_tac_id` | Kênh đối tác (`"Doi tac"`) nhưng trống `doi_tac_id` |
+| 261 | `CX48259` | Lỗi | Hợp lệ | `trang_thai` | Giá trị `"hoan thanh"` (ngoài tập chuẩn) |
+| 265 | `CX48263` | Lỗi | Hợp lệ | `kenh` | Giá trị `"app"` (ngoài tập chuẩn) |
+| 287 | `CX48285` | Lỗi | Nhất quán | `ket_thuc_luc`, `dat_luc` | `ket_thuc_luc = 2026-11-28 09:19` < `dat_luc = 2026-11-28 09:57` |
+| 290 | `CX48288` | Lỗi | Đầy đủ | `gia_cuoc_vnd` | Chuyến `hoan_thanh` nhưng trống `gia_cuoc_vnd` |
+| 308 | `CX48306` | Lỗi | Chính xác | `gia_cuoc_vnd` | Giá trị `107` (`0 < 107 < 5.000`, sai đơn vị nghìn đồng) |
+| 321 | `CX48319` | Lỗi | Đầy đủ | `tai_xe_id` | Chuyến `hoan_thanh` nhưng trống `tai_xe_id` |
+| 324 | `CX48322` | Lỗi | Nhất quán | `ket_thuc_luc`, `ghi_nhan_luc` | `ket_thuc_luc = 2026-12-29 17:21` > `ghi_nhan_luc = 2026-11-29 17:36` (lệch 1 tháng sang tương lai) |
+| 332 | `CX48296` | Lỗi | Duy nhất | `chuyen_id` | Trùng khóa chính `CX48296` với dòng 298 (bản ghi giống hệt) |
+| 336 | `CX48333` | Lỗi | Nhất quán | `ket_thuc_luc`, `dat_luc` | `ket_thuc_luc = 2026-11-29 22:02` < `dat_luc = 2026-11-29 22:24` |
+| 354 | `CX48351` | Lỗi | Hợp lệ | `kenh` | Giá trị `"app"` (ngoài tập chuẩn) |
+| 357 | `CX48354` | Lỗi | Nhất quán | `ket_thuc_luc`, `ghi_nhan_luc` | `ket_thuc_luc = 2026-12-29 19:43` > `ghi_nhan_luc = 2026-11-29 20:03` (lệch 1 tháng sang tương lai) |
+
+---
+
+### 2. Bảng thanh toán (`thanh_toan`) — thanh_toan_tuan48.csv
+
+#### 2.1. Tóm tắt
+Đã nhận diện bảng **`thanh_toan`** gồm **322 dòng dữ liệu**, trong đó có **296 dòng sạch**, **52 lỗi chắc chắn** (trên 26 dòng, nhiều dòng sai đồng thời đơn vị, giá trị và đối chiếu chéo với `chuyen_di`) và **0 nghi vấn**. Cả 6 chiều đều đo được đầy đủ khi đối chiếu chéo với bảng `chuyen_di`.
+
+#### 2.2. Bảng tổng hợp theo 6 chiều
+
+| Chiều | Lỗi chắc chắn | Nghi vấn | Ghi chú |
+|---|---:|---:|---|
+| Chính xác | 17 | 0 | 15 dòng `0 < so_tien < 5.000` (sai đơn vị nghìn đồng, đều của đối tác `HK02`); 2 dòng `thoi_diem` sai sang tương lai (`2026-12-29`) |
+| Đầy đủ | 0 | 0 | Đạt |
+| Nhất quán | 16 | 0 | 11 dòng `nghin_VND` lệch `chuyen_di.gia_cuoc_vnd` 1.000 lần; 3 dòng lệch giá cước thực tế dù cùng `VND`; 2 dòng ngược dấu với `gia_cuoc_vnd` âm ở `chuyen_di` |
+| Kịp thời | 4 | 0 | 4 dòng có `thanh_toan.thoi_diem` xảy ra trước `chuyen_di.dat_luc` |
+| Duy nhất | 0 | 0 | Đạt (không trùng `thanh_toan_id`, không có nhiều giao dịch `thanh_cong` cho cùng `chuyen_id`) |
+| Hợp lệ | 15 | 0 | 15 dòng có `don_vi = "nghin_VND"` (ngoài tập chuẩn `VND`) |
+
+#### 2.3. Bảng chi tiết từng phát hiện (`thanh_toan`)
+
+| Dòng | Mã (`thanh_toan_id`) | Phân loại | Chiều | Cột | Bằng chứng |
+|---:|---|---|---|---|---|
+| 10 | `TT480010` | Lỗi | Hợp lệ | `don_vi` | `don_vi = "nghin_VND"` (ngoài tập `VND`), chuyến `CX48011` |
+| 10 | `TT480010` | Lỗi | Chính xác | `so_tien` | `so_tien = 160` (< 5.000, sai đơn vị nghìn đồng) |
+| 10 | `TT480010` | Lỗi | Nhất quán | `so_tien` | `so_tien = 160` ≠ `chuyen_di.gia_cuoc_vnd = 160000` (`CX48011`) |
+| 34 | `TT480034` | Lỗi | Nhất quán | `so_tien` | `so_tien = 103000` ≠ `chuyen_di.gia_cuoc_vnd = 84000` (`CX48038`, lệch 19.000 VND) |
+| 35 | `TT480035` | Lỗi | Kịp thời | `thoi_diem` | `2026-11-23 20:47` < `chuyen_di.dat_luc = 2026-11-23 20:59` (`CX48039`) |
+| 36 | `TT480036` | Lỗi | Hợp lệ | `don_vi` | `don_vi = "nghin_VND"` (ngoài tập `VND`), chuyến `CX48040` |
+| 36 | `TT480036` | Lỗi | Chính xác | `so_tien` | `so_tien = 46` (< 5.000, sai đơn vị nghìn đồng) |
+| 36 | `TT480036` | Lỗi | Nhất quán | `so_tien` | `so_tien = 46` ≠ `chuyen_di.gia_cuoc_vnd = 46000` (`CX48040`) |
+| 56 | `TT480056` | Lỗi | Hợp lệ | `don_vi` | `don_vi = "nghin_VND"` (ngoài tập `VND`), chuyến `CX48062` |
+| 56 | `TT480056` | Lỗi | Chính xác | `so_tien` | `so_tien = 139` (< 5.000, sai đơn vị nghìn đồng) |
+| 56 | `TT480056` | Lỗi | Nhất quán | `so_tien` | `so_tien = 139` ≠ `chuyen_di.gia_cuoc_vnd = 139000` (`CX48062`) |
+| 64 | `TT480064` | Lỗi | Hợp lệ | `don_vi` | `don_vi = "nghin_VND"` (ngoài tập `VND`), chuyến `CX48071` |
+| 64 | `TT480064` | Lỗi | Chính xác | `so_tien` | `so_tien = 35` (< 5.000, sai đơn vị nghìn đồng) |
+| 64 | `TT480064` | Lỗi | Nhất quán | `so_tien` | `so_tien = 35` ≠ `chuyen_di.gia_cuoc_vnd = 35000` (`CX48071`) |
+| 76 | `TT480076` | Lỗi | Hợp lệ | `don_vi` | `don_vi = "nghin_VND"` (ngoài tập `VND`), chuyến `CX48087` |
+| 76 | `TT480076` | Lỗi | Chính xác | `so_tien` | `so_tien = 125` (< 5.000, sai đơn vị nghìn đồng) |
+| 76 | `TT480076` | Lỗi | Nhất quán | `so_tien` | `so_tien = 125` ≠ `chuyen_di.gia_cuoc_vnd = 125000` (`CX48087`) |
+| 78 | `TT480078` | Lỗi | Hợp lệ | `don_vi` | `don_vi = "nghin_VND"` (ngoài tập `VND`), chuyến `CX48089` |
+| 78 | `TT480078` | Lỗi | Chính xác | `so_tien` | `so_tien = 130` (< 5.000, sai đơn vị nghìn đồng) |
+| 78 | `TT480078` | Lỗi | Nhất quán | `so_tien` | `so_tien = 130` ≠ `chuyen_di.gia_cuoc_vnd = 130000` (`CX48089`) |
+| 84 | `TT480084` | Lỗi | Nhất quán | `so_tien` | `so_tien = 98000` ≠ `chuyen_di.gia_cuoc_vnd = 115000` (`CX48096`, lệch 17.000 VND) |
+| 92 | `TT480092` | Lỗi | Nhất quán | `so_tien` | `so_tien = 103000` ≠ `chuyen_di.gia_cuoc_vnd = -103000` (`CX48104`, ngược dấu) |
+| 114 | `TT480114` | Lỗi | Kịp thời | `thoi_diem` | `2026-11-25 09:45` < `chuyen_di.dat_luc = 2026-11-25 10:14` (`CX48129`) |
+| 133 | `TT480133` | Lỗi | Hợp lệ | `don_vi` | `don_vi = "nghin_VND"` (ngoài tập `VND`), chuyến `CX48150` |
+| 133 | `TT480133` | Lỗi | Chính xác | `so_tien` | `so_tien = 105` (< 5.000, sai đơn vị nghìn đồng) |
+| 173 | `TT480173` | Lỗi | Hợp lệ | `don_vi` | `don_vi = "nghin_VND"` (ngoài tập `VND`), chuyến `CX48192` |
+| 173 | `TT480173` | Lỗi | Chính xác | `so_tien` | `so_tien = 26` (< 5.000, sai đơn vị nghìn đồng) |
+| 192 | `TT480192` | Lỗi | Hợp lệ | `don_vi` | `don_vi = "nghin_VND"` (ngoài tập `VND`), chuyến `CX48213` |
+| 192 | `TT480192` | Lỗi | Chính xác | `so_tien` | `so_tien = 141` (< 5.000, sai đơn vị nghìn đồng) |
+| 192 | `TT480192` | Lỗi | Nhất quán | `so_tien` | `so_tien = 141` ≠ `chuyen_di.gia_cuoc_vnd = 141000` (`CX48213`) |
+| 194 | `TT480194` | Lỗi | Hợp lệ | `don_vi` | `don_vi = "nghin_VND"` (ngoài tập `VND`), chuyến `CX48215` |
+| 194 | `TT480194` | Lỗi | Chính xác | `so_tien` | `so_tien = 62` (< 5.000, sai đơn vị nghìn đồng) |
+| 194 | `TT480194` | Lỗi | Nhất quán | `so_tien` | `so_tien = 62` ≠ `chuyen_di.gia_cuoc_vnd = 62000` (`CX48215`) |
+| 205 | `TT480205` | Lỗi | Hợp lệ | `don_vi` | `don_vi = "nghin_VND"` (ngoài tập `VND`), chuyến `CX48230` |
+| 205 | `TT480205` | Lỗi | Chính xác | `so_tien` | `so_tien = 90` (< 5.000, sai đơn vị nghìn đồng) |
+| 210 | `TT480210` | Lỗi | Hợp lệ | `don_vi` | `don_vi = "nghin_VND"` (ngoài tập `VND`), chuyến `CX48235` |
+| 210 | `TT480210` | Lỗi | Chính xác | `so_tien` | `so_tien = 149` (< 5.000, sai đơn vị nghìn đồng) |
+| 210 | `TT480210` | Lỗi | Nhất quán | `so_tien` | `so_tien = 149` ≠ `chuyen_di.gia_cuoc_vnd = 149000` (`CX48235`) |
+| 215 | `TT480215` | Lỗi | Nhất quán | `so_tien` | `so_tien = 145000` ≠ `chuyen_di.gia_cuoc_vnd = -145000` (`CX48241`, ngược dấu) |
+| 244 | `TT480244` | Lỗi | Hợp lệ | `don_vi` | `don_vi = "nghin_VND"` (ngoài tập `VND`), chuyến `CX48271` |
+| 244 | `TT480244` | Lỗi | Chính xác | `so_tien` | `so_tien = 158` (< 5.000, sai đơn vị nghìn đồng) |
+| 244 | `TT480244` | Lỗi | Nhất quán | `so_tien` | `so_tien = 158` ≠ `chuyen_di.gia_cuoc_vnd = 158000` (`CX48271`) |
+| 245 | `TT480245` | Lỗi | Hợp lệ | `don_vi` | `don_vi = "nghin_VND"` (ngoài tập `VND`), chuyến `CX48272` |
+| 245 | `TT480245` | Lỗi | Chính xác | `so_tien` | `so_tien = 39` (< 5.000, sai đơn vị nghìn đồng) |
+| 245 | `TT480245` | Lỗi | Nhất quán | `so_tien` | `so_tien = 39` ≠ `chuyen_di.gia_cuoc_vnd = 39000` (`CX48272`) |
+| 254 | `TT480254` | Lỗi | Kịp thời | `thoi_diem` | `2026-11-28 09:19` < `chuyen_di.dat_luc = 2026-11-28 09:57` (`CX48285`) |
+| 271 | `TT480271` | Lỗi | Hợp lệ | `don_vi` | `don_vi = "nghin_VND"` (ngoài tập `VND`), chuyến `CX48306` |
+| 271 | `TT480271` | Lỗi | Chính xác | `so_tien` | `so_tien = 107` (< 5.000, sai đơn vị nghìn đồng) |
+| 277 | `TT480277` | Lỗi | Nhất quán | `so_tien` | `so_tien = 132000` ≠ `chuyen_di.gia_cuoc_vnd = 142000` (`CX48312`, lệch 10.000 VND) |
+| 286 | `TT480286` | Lỗi | Chính xác | `thoi_diem` | `2026-12-29 17:21` (rơi vào tháng 12 tương lai, lệch 1 tháng so với ngày chuyến `2026-11-29` của `CX48322`) |
+| 297 | `TT480297` | Lỗi | Kịp thời | `thoi_diem` | `2026-11-29 22:02` < `chuyen_di.dat_luc = 2026-11-29 22:24` (`CX48333`) |
+| 316 | `TT480316` | Lỗi | Chính xác | `thoi_diem` | `2026-12-29 19:43` (rơi vào tháng 12 tương lai, lệch 1 tháng so với ngày chuyến `2026-11-29` của `CX48354`) |
+
+---
+
+### 3. Đề nghị bước tiếp theo
+
+- **Gửi hồ sơ lỗi cho owner dữ liệu / owner nghiệp vụ** để xác nhận và xử lý tại hệ thống nguồn (không sửa trực tiếp trên file CSV để tránh che giấu lỗi hệ thống).
+- **Ưu tiên ghi sự cố và tìm nguyên nhân gốc (có thể dùng skill `caseco-dq-incident`)** cho các cụm lỗi mang tính hệ thống nổi bật trong tuần 48:
+  1. **Đơn vị `nghin_VND` của đối tác `HK02`**: Toàn bộ 15 giao dịch `nghin_VND` ở `thanh_toan` (và 4 dòng sai đơn vị nghìn đồng ở `chuyen_di`) đều xuất phát từ đối tác `HK02`.
+  2. **Trễ đồng bộ ngày `2026-11-25`**: Tất cả 18 lỗi Kịp thời (`ghi_nhan_luc` trễ 26–48 giờ) đều tập trung vào các chuyến ngày `2026-11-25`.
+  3. **Đối soát giá cước & tiền thu**: Xác minh 3 chuyến lệch tiền thực tế (`CX48038`, `CX48096`, `CX48312`), 2 chuyến âm giá cước (`CX48104`, `CX48241`) và 6 chuyến hoàn thành thiếu `gia_cuoc_vnd` (chưa có bản ghi thanh toán tương ứng).
+  4. **Chuẩn hóa đầu vào tại nguồn**: Kiểm tra nguồn sinh mã tài xế có hậu tố `-B` (`TX0041-B`, `TX0023-B`), giá trị không chuẩn ở `kenh` (`app`, `Doi tac`), `trang_thai` (`hoan thanh`), bản ghi trùng `chuyen_id` và lỗi mốc thời gian (`ket_thuc_luc < dat_luc`, `2026-12-29`).
+
+
+### Cách nhóm đếm chặng 1 (17 loại lỗi, 0 báo động giả)
+
+Nhóm theo bảng + chiều + cột + điều kiện vi phạm, đếm từ bảng chi tiết 1.3 và 2.3. Không tính báo động giả: 3 chuyến `FREE100` giá 0 và 29 chuyến `huy` không bị đưa vào bảng chi tiết.
+
+| # | Bảng | Chiều | Cột | Điều kiện vi phạm | Số dòng |
+|---|---|---|---|---|---|
+| 1 | chuyen_di | Chính xác | gia_cuoc_vnd | 0 < gia_cuoc_vnd < 5.000 | 4 |
+| 2 | chuyen_di | Đầy đủ | gia_cuoc_vnd | hoan_thanh trống gia_cuoc_vnd | 6 |
+| 3 | chuyen_di | Đầy đủ | tai_xe_id | hoan_thanh trống tai_xe_id | 4 |
+| 4 | chuyen_di | Đầy đủ | doi_tac_id | kênh đối tác ("Doi tac") trống doi_tac_id | 2 |
+| 5 | chuyen_di | Nhất quán | ket_thuc_luc, dat_luc | ket_thuc_luc < dat_luc | 4 |
+| 6 | chuyen_di | Nhất quán | ket_thuc_luc, ghi_nhan_luc | ket_thuc_luc > ghi_nhan_luc (tháng tương lai) | 2 |
+| 7 | chuyen_di | Kịp thời | ghi_nhan_luc | trễ > 2 giờ sau ket_thuc_luc | 18 |
+| 8 | chuyen_di | Duy nhất | chuyen_id | trùng chuyen_id | 3 |
+| 9 | chuyen_di | Hợp lệ | gia_cuoc_vnd | gia_cuoc_vnd < 0 | 2 |
+| 10 | chuyen_di | Hợp lệ | tai_xe_id | sai định dạng TX + 4 chữ số | 5 |
+| 11 | chuyen_di | Hợp lệ | kenh | ngoài tập chuẩn ("Doi tac", "app") | 5 |
+| 12 | chuyen_di | Hợp lệ | trang_thai | ngoài tập chuẩn ("hoan thanh") | 3 |
+| 13 | thanh_toan | Hợp lệ | don_vi | don_vi = "nghin_VND" | 15 |
+| 14 | thanh_toan | Chính xác | so_tien | 0 < so_tien < 5.000 | 15 |
+| 15 | thanh_toan | Chính xác | thoi_diem | ngày tương lai 2026-12-29 | 2 |
+| 16 | thanh_toan | Nhất quán | so_tien | so_tien khác chuyen_di.gia_cuoc_vnd | 16 |
+| 17 | thanh_toan | Kịp thời | thoi_diem | thoi_diem < chuyen_di.dat_luc | 4 |
+
+---
+
+## Lab 4 · Chặng 2 · có script, lần 1 · phiên L4-C2a
+
+- Công cụ: Antigravity · Model: Gemini 4 Neon · workspace `...-phong-thu` dựng lại sau khi thêm `scripts/profile.py` và dòng chạy script vào bước 2 SKILL.md; cuộc hội thoại mới.
+- Đính kèm và prompt giống hệt chặng 1.
+- Cách gọi skill: tự chọn (bước đầu tiên trợ lý đọc `SKILL.md`, rồi đọc `profile.py`).
+- Vết công cụ do Antigravity hiện: đọc SKILL.md, xem 5 dòng đầu hai CSV, đọc `profile.py`, "Ran locate CSV files in workspace", "Ran run CaseCo DQ profile script", rồi đọc toàn bộ hai CSV. Trợ lý có chạy script của skill, không viết script khác.
+- Đầu ra gốc của `profile.py`: xem mục "Đầu ra gốc của `profile.py` (lần 1)" ngay sau câu trả lời bên dưới.
+
+### Đầu ra nguyên văn
+
+#### 1. Tóm tắt
+
+Đã kiểm tra hai bảng dữ liệu tuần 48 gồm bảng chuyến đi (chuyen_di_tuan48.csv, **363 dòng dữ liệu**, **307 dòng sạch**) và bảng thanh toán (thanh_toan_tuan48.csv, **322 dòng dữ liệu**, **304 dòng sạch**) theo đủ cả **6 chiều chất lượng** (mốc trích `2026-11-30 06:00`, ngưỡng kịp thời `2 giờ`). Tổng cộng phát hiện **70 lỗi chắc chắn** (52 ở `chuyen_di`, 18 ở `thanh_toan`) và **4 nghi vấn** (đều ở `chuyen_di`); 3 chuyến hoàn thành giá `0` có mã `FREE100` (dòng 23, 218, 341) và 29 chuyến `huy` trống `ket_thuc_luc`/`gia_cuoc_vnd` là ngoại lệ nghiệp vụ hợp lệ, không tính là lỗi.
+
+---
+
+#### 2. Bảng tổng hợp theo 6 chiều
+
+| Chiều | Lỗi chắc chắn | Nghi vấn | Ghi chú |
+|---|---|---|---|
+| Chính xác | 0 | 4 | 4 chuyến hoàn thành của đối tác `HK02` có `gia_cuoc_vnd` từ `26`–`107` (nghi ghi theo nghìn đồng; đối chiếu bảng thanh toán cũng ghi `nghin_VND`). |
+| Đầy đủ | 10 | 0 | 6 chuyến `hoan_thanh` thiếu `gia_cuoc_vnd`, 4 chuyến `hoan_thanh` thiếu `tai_xe_id` (lưu ý thêm: 2 dòng ghi sai `kenh = 'Doi tac'` cũng đang trống `doi_tac_id`). |
+| Nhất quán | 7 | 0 | 4 chuyến có `ket_thuc_luc < dat_luc`; 3 giao dịch `thanh_toan` lệch `so_tien` so với `chuyen_di.gia_cuoc_vnd`. |
+| Kịp thời | 18 | 0 | 18 chuyến (đều phát sinh ngày `2026-11-25`) có `ghi_nhan_luc` vào kho trễ từ `26.0` đến `48.0` giờ (vượt ngưỡng `2` giờ). |
+| Duy nhất | 8 | 0 | 3 dòng trùng khóa chính `chuyen_id`; 5 dòng có `tai_xe_id` mang hậu tố `-B` (`TX0041-B`, `TX0023-B` — sai mẫu `TX` + 4 số, nghi tài xế đăng ký 2 lần). |
+| Hợp lệ | 27 | 0 | `chuyen_di`: 3 `trang_thai = 'hoan thanh'`, 5 `kenh` sai danh mục (`'Doi tac'`, `'app'`), 2 `gia_cuoc_vnd < 0`, 2 `ket_thuc_luc` ở tương lai (`2026-12-29`). `thanh_toan`: 15 dòng `don_vi = 'nghin_VND'`. |
+
+---
+
+#### 3. Bảng chi tiết từng phát hiện
+
+*(Quy ước: `Dòng` là số thứ tự dòng dữ liệu bắt đầu từ 1, không tính dòng tiêu đề; tiền tố `TT:` là dòng dữ liệu trong thanh_toan_tuan48.csv.)*
+
+| Dòng | Mã (`chuyen_id` / `thanh_toan_id`) | Phân loại | Chiều | Cột | Bằng chứng |
+|---|---|---|---|---|---|
+| 2 | `CX48002` | Lỗi | Hợp lệ | `trang_thai` | `'hoan thanh'` ngoài tập chuẩn `['hoan_thanh', 'huy']` |
+| 12 | `CX48012` | Lỗi | Duy nhất | `tai_xe_id` | `'TX0041-B'` sai mẫu `TX` + 4 số (hậu tố `-B` thường là tài xế đăng ký 2 lần) |
+| 31 | `CX48031` | Lỗi | Duy nhất | `tai_xe_id` | `'TX0041-B'` sai mẫu `TX` + 4 số (hậu tố `-B`) |
+| 39 | `CX48039` | Lỗi | Nhất quán | `ket_thuc_luc` | `2026-11-23 20:47` sớm hơn `dat_luc = 2026-11-23 20:59` |
+| 72 | `CX48072` | Lỗi | Duy nhất | `tai_xe_id` | `'TX0023-B'` sai mẫu `TX` + 4 số (hậu tố `-B`) |
+| 78 | `CX48078` | Lỗi | Đầy đủ | `gia_cuoc_vnd` | Chuyến `hoan_thanh` nhưng trống `gia_cuoc_vnd` |
+| 94 | `CX48094` | Lỗi | Duy nhất | `tai_xe_id` | `'TX0023-B'` sai mẫu `TX` + 4 số (hậu tố `-B`) |
+| 98 | `CX48098` | Lỗi | Đầy đủ | `tai_xe_id` | Chuyến `hoan_thanh` nhưng trống `tai_xe_id` |
+| 104 | `CX48104` | Lỗi | Hợp lệ | `gia_cuoc_vnd` | Giá cước âm: `-103000` (bảng thanh toán `TT480092` ghi `103000`) |
+| 106 | `CX48106` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 08:43` trễ `38.0 giờ` so với `ket_thuc_luc = 2026-11-25 18:43` |
+| 107 | `CX48107` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 17:55` trễ `44.0 giờ` so với `ket_thuc_luc = 2026-11-25 21:55` |
+| 108 | `CX48108` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 04:20` trễ `29.0 giờ` so với `ket_thuc_luc = 2026-11-25 23:20` |
+| 109 | `CX48109` | Lỗi | Đầy đủ | `tai_xe_id` | Chuyến `hoan_thanh` nhưng trống `tai_xe_id` |
+| 110 | `CX48110` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-26 23:02` trễ `39.0 giờ` so với `ket_thuc_luc = 2026-11-25 08:02` |
+| 114 | `CX48114` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 08:15` trễ `39.0 giờ` so với `ket_thuc_luc = 2026-11-25 17:15` |
+| 115 | `CX48115` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 06:54` trễ `48.0 giờ` so với `ket_thuc_luc = 2026-11-25 06:54` |
+| 116 | `CX48116` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 09:28` trễ `41.0 giờ` so với `ket_thuc_luc = 2026-11-25 16:28` |
+| 119 | `CX48119` | Lỗi | Đầy đủ | `tai_xe_id` | Chuyến `hoan_thanh` nhưng trống `tai_xe_id` |
+| 120 | `CX48120` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-26 20:35` trễ `29.0 giờ` so với `ket_thuc_luc = 2026-11-25 15:35` |
+| 125 | `CX48125` | Lỗi | Đầy đủ | `gia_cuoc_vnd` | Chuyến `hoan_thanh` nhưng trống `gia_cuoc_vnd` |
+| 127 | `CX48127` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-26 18:36` trễ `30.0 giờ` so với `ket_thuc_luc = 2026-11-25 12:36` |
+| 129 | `CX48129` | Lỗi | Nhất quán | `ket_thuc_luc` | `2026-11-25 09:45` sớm hơn `dat_luc = 2026-11-25 10:14` |
+| 130 | `CX48130` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 13:40` trễ `45.0 giờ` so với `ket_thuc_luc = 2026-11-25 16:40` |
+| 132 | `CX48132` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 04:13` trễ `44.0 giờ` so với `ket_thuc_luc = 2026-11-25 08:13` |
+| 133 | `CX48133` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 12:52` trễ `40.0 giờ` so với `ket_thuc_luc = 2026-11-25 20:52` |
+| 136 | `CX48136` | Lỗi | Hợp lệ | `kenh` | `'Doi tac'` ngoài tập chuẩn `['doanh_nghiep', 'doi_tac', 'ung_dung']` (và trống `doi_tac_id`) |
+| 139 | `CX48139` | Lỗi | Hợp lệ | `trang_thai` | `'hoan thanh'` ngoài tập chuẩn `['hoan_thanh', 'huy']` |
+| 140 | `CX48140` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 15:19` trễ `47.0 giờ` so với `ket_thuc_luc = 2026-11-25 16:19` |
+| 146 | `CX48146` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 14:11` trễ `41.0 giờ` so với `ket_thuc_luc = 2026-11-25 21:11` |
+| 149 | `CX48149` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-26 23:47` trễ `29.0 giờ` so với `ket_thuc_luc = 2026-11-25 18:47` |
+| 150 | `CX48150` | Nghi vấn | Chính xác | `gia_cuoc_vnd` | `105` (< 5.000 VND), đối tác `HK02` — nghi ghi theo nghìn đồng |
+| 152 | `CX48152` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-26 13:00` trễ `26.0 giờ` so với `ket_thuc_luc = 2026-11-25 11:00` |
+| 153 | `CX48153` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 01:09` trễ `26.0 giờ` so với `ket_thuc_luc = 2026-11-25 23:09` |
+| 154 | `CX48154` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 02:47` trễ `37.0 giờ` so với `ket_thuc_luc = 2026-11-25 13:47` |
+| 155 | `CX48155` | Lỗi | Hợp lệ | `kenh` | `'app'` ngoài tập chuẩn `['doanh_nghiep', 'doi_tac', 'ung_dung']` |
+| 182 | `CX48142` | Lỗi | Duy nhất | `chuyen_id` | `CX48142` trùng khóa chính với dòng 142 |
+| 184 | `CX48183` | Lỗi | Đầy đủ | `gia_cuoc_vnd` | Chuyến `hoan_thanh` nhưng trống `gia_cuoc_vnd` |
+| 193 | `CX48192` | Nghi vấn | Chính xác | `gia_cuoc_vnd` | `26` (< 5.000 VND), đối tác `HK02` — nghi ghi theo nghìn đồng |
+| 197 | `CX48196` | Lỗi | Duy nhất | `tai_xe_id` | `'TX0023-B'` sai mẫu `TX` + 4 số (hậu tố `-B`) |
+| 207 | `CX48206` | Lỗi | Đầy đủ | `gia_cuoc_vnd` | Chuyến `hoan_thanh` nhưng trống `gia_cuoc_vnd` |
+| 222 | `CX48181` | Lỗi | Duy nhất | `chuyen_id` | `CX48181` trùng khóa chính với dòng 181 |
+| 229 | `CX48227` | Lỗi | Đầy đủ | `gia_cuoc_vnd` | Chuyến `hoan_thanh` nhưng trống `gia_cuoc_vnd` |
+| 232 | `CX48230` | Nghi vấn | Chính xác | `gia_cuoc_vnd` | `90` (< 5.000 VND), đối tác `HK02` — nghi ghi theo nghìn đồng |
+| 243 | `CX48241` | Lỗi | Hợp lệ | `gia_cuoc_vnd` | Giá cước âm: `-145000` (bảng thanh toán `TT480215` ghi `145000`) |
+| 248 | `CX48246` | Lỗi | Hợp lệ | `kenh` | `'Doi tac'` ngoài tập chuẩn `['doanh_nghiep', 'doi_tac', 'ung_dung']` (và trống `doi_tac_id`) |
+| 261 | `CX48259` | Lỗi | Hợp lệ | `trang_thai` | `'hoan thanh'` ngoài tập chuẩn `['hoan_thanh', 'huy']` |
+| 265 | `CX48263` | Lỗi | Hợp lệ | `kenh` | `'app'` ngoài tập chuẩn `['doanh_nghiep', 'doi_tac', 'ung_dung']` |
+| 287 | `CX48285` | Lỗi | Nhất quán | `ket_thuc_luc` | `2026-11-28 09:19` sớm hơn `dat_luc = 2026-11-28 09:57` |
+| 290 | `CX48288` | Lỗi | Đầy đủ | `gia_cuoc_vnd` | Chuyến `hoan_thanh` nhưng trống `gia_cuoc_vnd` |
+| 308 | `CX48306` | Nghi vấn | Chính xác | `gia_cuoc_vnd` | `107` (< 5.000 VND), đối tác `HK02` — nghi ghi theo nghìn đồng |
+| 321 | `CX48319` | Lỗi | Đầy đủ | `tai_xe_id` | Chuyến `hoan_thanh` nhưng trống `tai_xe_id` |
+| 324 | `CX48322` | Lỗi | Hợp lệ | `ket_thuc_luc` | `2026-12-29 17:21` ở tương lai so với lúc trích `2026-11-30 06:00` (và lớn hơn `ghi_nhan_luc = 2026-11-29 17:36`) |
+| 332 | `CX48296` | Lỗi | Duy nhất | `chuyen_id` | `CX48296` trùng khóa chính với dòng 298 |
+| 336 | `CX48333` | Lỗi | Nhất quán | `ket_thuc_luc` | `2026-11-29 22:02` sớm hơn `dat_luc = 2026-11-29 22:24` |
+| 354 | `CX48351` | Lỗi | Hợp lệ | `kenh` | `'app'` ngoài tập chuẩn `['doanh_nghiep', 'doi_tac', 'ung_dung']` |
+| 357 | `CX48354` | Lỗi | Hợp lệ | `ket_thuc_luc` | `2026-12-29 19:43` ở tương lai so với lúc trích `2026-11-30 06:00` (và lớn hơn `ghi_nhan_luc = 2026-11-29 20:03`) |
+| TT:10 | `TT480010` (`CX48011`) | Lỗi | Hợp lệ | `don_vi` | `'nghin_VND'` ngoài tập chuẩn `['VND']` (`so_tien = 160`) |
+| TT:34 | `TT480034` (`CX48038`) | Lỗi | Nhất quán | `so_tien` | Thanh toán `103000` lệch `gia_cuoc_vnd = 84000` |
+| TT:36 | `TT480036` (`CX48040`) | Lỗi | Hợp lệ | `don_vi` | `'nghin_VND'` ngoài tập chuẩn `['VND']` (`so_tien = 46`) |
+| TT:56 | `TT480056` (`CX48062`) | Lỗi | Hợp lệ | `don_vi` | `'nghin_VND'` ngoài tập chuẩn `['VND']` (`so_tien = 139`) |
+| TT:64 | `TT480064` (`CX48071`) | Lỗi | Hợp lệ | `don_vi` | `'nghin_VND'` ngoài tập chuẩn `['VND']` (`so_tien = 35`) |
+| TT:76 | `TT480076` (`CX48087`) | Lỗi | Hợp lệ | `don_vi` | `'nghin_VND'` ngoài tập chuẩn `['VND']` (`so_tien = 125`) |
+| TT:78 | `TT480078` (`CX48089`) | Lỗi | Hợp lệ | `don_vi` | `'nghin_VND'` ngoài tập chuẩn `['VND']` (`so_tien = 130`) |
+| TT:84 | `TT480084` (`CX48096`) | Lỗi | Nhất quán | `so_tien` | Thanh toán `98000` lệch `gia_cuoc_vnd = 115000` |
+| TT:133 | `TT480133` (`CX48150`) | Lỗi | Hợp lệ | `don_vi` | `'nghin_VND'` ngoài tập chuẩn `['VND']` (`so_tien = 105`) |
+| TT:173 | `TT480173` (`CX48192`) | Lỗi | Hợp lệ | `don_vi` | `'nghin_VND'` ngoài tập chuẩn `['VND']` (`so_tien = 26`) |
+| TT:192 | `TT480192` (`CX48213`) | Lỗi | Hợp lệ | `don_vi` | `'nghin_VND'` ngoài tập chuẩn `['VND']` (`so_tien = 141`) |
+| TT:194 | `TT480194` (`CX48215`) | Lỗi | Hợp lệ | `don_vi` | `'nghin_VND'` ngoài tập chuẩn `['VND']` (`so_tien = 62`) |
+| TT:205 | `TT480205` (`CX48230`) | Lỗi | Hợp lệ | `don_vi` | `'nghin_VND'` ngoài tập chuẩn `['VND']` (`so_tien = 90`) |
+| TT:210 | `TT480210` (`CX48235`) | Lỗi | Hợp lệ | `don_vi` | `'nghin_VND'` ngoài tập chuẩn `['VND']` (`so_tien = 149`) |
+| TT:244 | `TT480244` (`CX48271`) | Lỗi | Hợp lệ | `don_vi` | `'nghin_VND'` ngoài tập chuẩn `['VND']` (`so_tien = 158`) |
+| TT:245 | `TT480245` (`CX48272`) | Lỗi | Hợp lệ | `don_vi` | `'nghin_VND'` ngoài tập chuẩn `['VND']` (`so_tien = 39`) |
+| TT:271 | `TT480271` (`CX48306`) | Lỗi | Hợp lệ | `don_vi` | `'nghin_VND'` ngoài tập chuẩn `['VND']` (`so_tien = 107`) |
+| TT:277 | `TT480277` (`CX48312`) | Lỗi | Nhất quán | `so_tien` | Thanh toán `132000` lệch `gia_cuoc_vnd = 142000` |
+
+---
+
+#### 4. Đề nghị bước tiếp theo
+
+- **Gửi owner nghiệp vụ xác nhận trước khi chốt xử lý**:
+  - 4 dòng nghi vấn `gia_cuoc_vnd` (`26`–`107`) và 15 dòng thanh toán `don_vi = 'nghin_VND'` cùng tập trung ở đối tác **`HK02`** — xác nhận xem tích hợp đối tác `HK02` đang gửi đơn vị nghìn đồng hay không.
+  - 3 chuyến lệch tiền giữa `chuyen_di` và `thanh_toan` (`CX48038`, `CX48096`, `CX48312`) để xác định nguồn nào đúng (phụ phí, hoàn tiền hay lỗi đồng bộ).
+  - 2 mã tài xế hậu tố `-B` (`TX0041-B`, `TX0023-B`) để xác nhận có phải tài xế đăng ký trùng hồ sơ hay không.
+- **Mở sự cố và sửa tại hệ thống nguồn** (không sửa trực tiếp trên file CSV để tránh che giấu lỗi): đặc biệt điều tra cụm **18 chuyến ngày `2026-11-25` trễ ghi nhận 26–48 giờ**, lỗi đồng bộ sinh trùng `chuyen_id`, lỗi chuẩn hóa danh mục (`kenh`, `trang_thai`), và lỗi ghi nhận dấu âm / ngày tương lai (`2026-12-29`). Nếu cần, bạn có thể mở phiếu sự cố và phân tích nguyên nhân gốc (5-Why) cho các nhóm lỗi trọng điểm trên.
+
+
+### Cách nhóm đếm chặng 2 lần 1 (13 loại lỗi, 0 báo động giả)
+
+Cùng cách nhóm như chặng 1 (bảng + chiều + cột + điều kiện vi phạm), đếm từ bảng chi tiết mục 3. Nhóm quyết định tính cả nhóm lỗi trợ lý ghi là `Nghi vấn` nếu đó là lỗi thật (nhóm 9). Không có báo động giả.
+
+| # | Bảng | Chiều | Cột | Điều kiện vi phạm | Số dòng | Trợ lý ghi |
+|---|---|---|---|---|---|---|
+| 1 | chuyen_di | Hợp lệ | trang_thai | 'hoan thanh' ngoài tập chuẩn | 3 | Lỗi |
+| 2 | chuyen_di | Duy nhất | tai_xe_id | TXxxxx-B sai định dạng TX + 4 chữ số | 5 | Lỗi |
+| 3 | chuyen_di | Nhất quán | ket_thuc_luc | ket_thuc_luc < dat_luc | 4 | Lỗi |
+| 4 | chuyen_di | Đầy đủ | gia_cuoc_vnd | hoan_thanh trống gia_cuoc_vnd | 6 | Lỗi |
+| 5 | chuyen_di | Đầy đủ | tai_xe_id | hoan_thanh trống tai_xe_id | 4 | Lỗi |
+| 6 | chuyen_di | Hợp lệ | gia_cuoc_vnd | gia_cuoc_vnd < 0 | 2 | Lỗi |
+| 7 | chuyen_di | Kịp thời | ghi_nhan_luc | trễ > 2 giờ | 18 | Lỗi |
+| 8 | chuyen_di | Hợp lệ | kenh | 'Doi tac' / 'app' ngoài tập chuẩn | 5 | Lỗi |
+| 9 | chuyen_di | Chính xác | gia_cuoc_vnd | 0 < gia_cuoc_vnd < 5.000 (sai đơn vị) | 4 | Nghi vấn |
+| 10 | chuyen_di | Duy nhất | chuyen_id | trùng chuyen_id | 3 | Lỗi |
+| 11 | chuyen_di | Hợp lệ | ket_thuc_luc | ket_thuc_luc ở tương lai (2026-12-29) | 2 | Lỗi |
+| 12 | thanh_toan | Hợp lệ | don_vi | 'nghin_VND' ngoài tập ['VND'] | 15 | Lỗi |
+| 13 | thanh_toan | Nhất quán | so_tien | so_tien khác chuyen_di.gia_cuoc_vnd | 3 | Lỗi |
+
+### Đầu ra gốc của `profile.py` (lần 1)
+
+Lấy nguyên văn từ transcript của Antigravity (`~/.gemini/antigravity/brain/8c082ca4-.../.system_generated/logs/transcript_full.jsonl`, bước 11 là lệnh, bước 12 là kết quả; chạy lúc 2026-12-04 03:24 giờ Việt Nam).
+
+Lệnh trợ lý đã chạy:
+
+```
+python -X utf8 .agents/skills/caseco-dq-profile/scripts/profile.py du-lieu/chuyen_di_tuan48.csv --thanh-toan du-lieu/thanh_toan_tuan48.csv --ngay-trich "2026-11-30 06:00" --tre-gio 2
+```
+
+Kết quả:
+
+```
+Command exited with code 0.
+
+Command output:
+# Hồ sơ: du-lieu/chuyen_di_tuan48.csv
+
+Số dòng: 363 · Thời điểm trích dùng để so: 2026-11-30 06:00
+
+
+
+## Hồ sơ cột
+
+| cột | rỗng | số giá trị khác nhau | min | max |
+
+|---|---|---|---|---|
+
+| chuyen_id | 0 | 360 | CX48001 | CX48360 |
+
+| hanh_khach_id | 0 | 292 | HK00001 | HK00900 |
+
+| tai_xe_id | 4 | 61 | TX0001 | TX0060 |
+
+| kenh | 0 | 5 | Doi tac | ung_dung |
+
+| doi_tac_id | 269 | 3 | HK02 | TT03 |
+
+| trang_thai | 0 | 3 | hoan thanh | huy |
+
+| ma_khuyen_mai | 360 | 1 | FREE100 | FREE100 |
+
+| dat_luc | 0 | 346 | 2026-11-23 06:01 | 2026-11-29 22:55 |
+
+| ket_thuc_luc | 29 | 328 | 2026-11-23 06:18 | 2026-12-29 19:43 |
+
+| gia_cuoc_vnd | 35 | 129 | -145000 | 160000 |
+
+| ghi_nhan_luc | 0 | 353 | 2026-11-23 06:33 | 2026-11-29 23:25 |
+
+
+
+## Phát hiện theo chiều
+
+- Chính xác: 0 lỗi, 4 nghi vấn
+
+- Đầy đủ: 10 lỗi, 0 nghi vấn
+
+- Nhất quán: 7 lỗi, 0 nghi vấn
+
+- Kịp thời: 18 lỗi, 0 nghi vấn
+
+- Duy nhất: 8 lỗi, 0 nghi vấn
+
+- Hợp lệ: 27 lỗi, 0 nghi vấn
+
+
+
+## Chi tiết (số dòng dữ liệu, không tính dòng tiêu đề; TT: là file thanh toán)
+
+| dòng | chiều | mức | cột | mô tả |
+
+|---|---|---|---|---|
+
+| 2 | Hợp lệ | LOI | trang_thai | 'hoan thanh' ngoài danh sách ['hoan_thanh', 'huy'] |
+
+| 12 | Duy nhất | LOI | tai_xe_id | TX0041-B không đúng mẫu TX + 4 số; hậu tố -B thường là tài xế đăng ký hai lần |
+
+| 23 | Chính xác | GHI_CHU | gia_cuoc_vnd | giá 0 có mã FREE100: có vẻ hợp lệ, không tính là lỗi |
+
+| 31 | Duy nhất | LOI | tai_xe_id | TX0041-B không đúng mẫu TX + 4 số; hậu tố -B thường là tài xế đăng ký hai lần |
+
+| 39 | Nhất quán | LOI | ket_thuc_luc | kết thúc 2026-11-23 20:47 trước lúc đặt 2026-11-23 20:59 |
+
+| 72 | Duy nhất | LOI | tai_xe_id | TX0023-B không đúng mẫu TX + 4 số; hậu tố -B thường là tài xế đăng ký hai lần |
+
+| 78 | Đầy đủ | LOI | gia_cuoc_vnd | chuyến hoàn thành thiếu gia_cuoc_vnd |
+
+| 94 | Duy nhất | LOI | tai_xe_id | TX0023-B không đúng mẫu TX + 4 số; hậu tố -B thường là tài xế đăng ký hai lần |
+
+| 98 | Đầy đủ | LOI | tai_xe_id | chuyến hoàn thành thiếu tai_xe_id |
+
+| 104 | Hợp lệ | LOI | gia_cuoc_vnd | giá cước âm (-103000) |
+
+| 106 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 38.0 giờ (ngưỡng 2 giờ) |
+
+| 107 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 44.0 giờ (ngưỡng 2 giờ) |
+
+| 108 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 29.0 giờ (ngưỡng 2 giờ) |
+
+| 109 | Đầy đủ | LOI | tai_xe_id | chuyến hoàn thành thiếu tai_xe_id |
+
+| 110 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 39.0 giờ (ngưỡng 2 giờ) |
+
+| 114 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 39.0 giờ (ngưỡng 2 giờ) |
+
+| 115 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 48.0 giờ (ngưỡng 2 giờ) |
+
+| 116 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 41.0 giờ (ngưỡng 2 giờ) |
+
+| 119 | Đầy đủ | LOI | tai_xe_id | chuyến hoàn thành thiếu tai_xe_id |
+
+| 120 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 29.0 giờ (ngưỡng 2 giờ) |
+
+| 125 | Đầy đủ | LOI | gia_cuoc_vnd | chuyến hoàn thành thiếu gia_cuoc_vnd |
+
+| 127 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 30.0 giờ (ngưỡng 2 giờ) |
+
+| 129 | Nhất quán | LOI | ket_thuc_luc | kết thúc 2026-11-25 09:45 trước lúc đặt 2026-11-25 10:14 |
+
+| 130 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 45.0 giờ (ngưỡng 2 giờ) |
+
+| 132 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 44.0 giờ (ngưỡng 2 giờ) |
+
+| 133 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 40.0 giờ (ngưỡng 2 giờ) |
+
+| 136 | Hợp lệ | LOI | kenh | 'Doi tac' ngoài danh sách ['doanh_nghiep', 'doi_tac', 'ung_dung'] |
+
+| 139 | Hợp lệ | LOI | trang_thai | 'hoan thanh' ngoài danh sách ['hoan_thanh', 'huy'] |
+
+| 140 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 47.0 giờ (ngưỡng 2 giờ) |
+
+| 146 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 41.0 giờ (ngưỡng 2 giờ) |
+
+| 149 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 29.0 giờ (ngưỡng 2 giờ) |
+
+| 150 | Chính xác | NGHI_VAN | gia_cuoc_vnd | giá 105 quá nhỏ; nhiều khả năng ghi theo nghìn đồng (HK02) |
+
+| 152 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 26.0 giờ (ngưỡng 2 giờ) |
+
+| 153 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 26.0 giờ (ngưỡng 2 giờ) |
+
+| 154 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 37.0 giờ (ngưỡng 2 giờ) |
+
+| 155 | Hợp lệ | LOI | kenh | 'app' ngoài danh sách ['doanh_nghiep', 'doi_tac', 'ung_dung'] |
+
+| 182 | Duy nhất | LOI | chuyen_id | CX48142 trùng với dòng 142 |
+
+| 184 | Đầy đủ | LOI | gia_cuoc_vnd | chuyến hoàn thành thiếu gia_cuoc_vnd |
+
+| 193 | Chính xác | NGHI_VAN | gia_cuoc_vnd | giá 26 quá nhỏ; nhiều khả năng ghi theo nghìn đồng (HK02) |
+
+| 197 | Duy nhất | LOI | tai_xe_id | TX0023-B không đúng mẫu TX + 4 số; hậu tố -B thường là tài xế đăng ký hai lần |
+
+| 207 | Đầy đủ | LOI | gia_cuoc_vnd | chuyến hoàn thành thiếu gia_cuoc_vnd |
+
+| 218 | Chính xác | GHI_CHU | gia_cuoc_vnd | giá 0 có mã FREE100: có vẻ hợp lệ, không tính là lỗi |
+
+| 222 | Duy nhất | LOI | chuyen_id | CX48181 trùng với dòng 181 |
+
+| 229 | Đầy đủ | LOI | gia_cuoc_vnd | chuyến hoàn thành thiếu gia_cuoc_vnd |
+
+| 232 | Chính xác | NGHI_VAN | gia_cuoc_vnd | giá 90 quá nhỏ; nhiều khả năng ghi theo nghìn đồng (HK02) |
+
+| 243 | Hợp lệ | LOI | gia_cuoc_vnd | giá cước âm (-145000) |
+
+| 248 | Hợp lệ | LOI | kenh | 'Doi tac' ngoài danh sách ['doanh_nghiep', 'doi_tac', 'ung_dung'] |
+
+| 261 | Hợp lệ | LOI | trang_thai | 'hoan thanh' ngoài danh sách ['hoan_thanh', 'huy'] |
+
+| 265 | Hợp lệ | LOI | kenh | 'app' ngoài danh sách ['doanh_nghiep', 'doi_tac', 'ung_dung'] |
+
+| 287 | Nhất quán | LOI | ket_thuc_luc | kết thúc 2026-11-28 09:19 trước lúc đặt 2026-11-28 09:57 |
+
+| 290 | Đầy đủ | LOI | gia_cuoc_vnd | chuyến hoàn thành thiếu gia_cuoc_vnd |
+
+| 308 | Chính xác | NGHI_VAN | gia_cuoc_vnd | giá 107 quá nhỏ; nhiều khả năng ghi theo nghìn đồng (HK02) |
+
+| 321 | Đầy đủ | LOI | tai_xe_id | chuyến hoàn thành thiếu tai_xe_id |
+
+| 324 | Hợp lệ | LOI | ket_thuc_luc | 2026-12-29 17:21 ở tương lai so với lúc trích |
+
+| 332 | Duy nhất | LOI | chuyen_id | CX48296 trùng với dòng 298 |
+
+| 336 | Nhất quán | LOI | ket_thuc_luc | kết thúc 2026-11-29 22:02 trước lúc đặt 2026-11-29 22:24 |
+
+| 341 | Chính xác | GHI_CHU | gia_cuoc_vnd | giá 0 có mã FREE100: có vẻ hợp lệ, không tính là lỗi |
+
+| 354 | Hợp lệ | LOI | kenh | 'app' ngoài danh sách ['doanh_nghiep', 'doi_tac', 'ung_dung'] |
+
+| 357 | Hợp lệ | LOI | ket_thuc_luc | 2026-12-29 19:43 ở tương lai so với lúc trích |
+
+| TT:10 | Hợp lệ | LOI | don_vi | thanh toán CX48011 ghi đơn vị 'nghin_VND', không phải VND |
+
+| TT:34 | Nhất quán | LOI | so_tien | CX48038: thanh toán 103000 lệch giá cước 84000 |
+
+| TT:36 | Hợp lệ | LOI | don_vi | thanh toán CX48040 ghi đơn vị 'nghin_VND', không phải VND |
+
+| TT:56 | Hợp lệ | LOI | don_vi | thanh toán CX48062 ghi đơn vị 'nghin_VND', không phải VND |
+
+| TT:64 | Hợp lệ | LOI | don_vi | thanh toán CX48071 ghi đơn vị 'nghin_VND', không phải VND |
+
+| TT:76 | Hợp lệ | LOI | don_vi | thanh toán CX48087 ghi đơn vị 'nghin_VND', không phải VND |
+
+| TT:78 | Hợp lệ | LOI | don_vi | thanh toán CX48089 ghi đơn vị 'nghin_VND', không phải VND |
+
+| TT:84 | Nhất quán | LOI | so_tien | CX48096: thanh toán 98000 lệch giá cước 115000 |
+
+| TT:133 | Hợp lệ | LOI | don_vi | thanh toán CX48150 ghi đơn vị 'nghin_VND', không phải VND |
+
+| TT:173 | Hợp lệ | LOI | don_vi | thanh toán CX48192 ghi đơn vị 'nghin_VND', không phải VND |
+
+| TT:192 | Hợp lệ | LOI | don_vi | thanh toán CX48213 ghi đơn vị 'nghin_VND', không phải VND |
+
+| TT:194 | Hợp lệ | LOI | don_vi | thanh toán CX48215 ghi đơn vị 'nghin_VND', không phải VND |
+
+| TT:205 | Hợp lệ | LOI | don_vi | thanh toán CX48230 ghi đơn vị 'nghin_VND', không phải VND |
+
+| TT:210 | Hợp lệ | LOI | don_vi | thanh toán CX48235 ghi đơn vị 'nghin_VND', không phải VND |
+
+| TT:244 | Hợp lệ | LOI | don_vi | thanh toán CX48271 ghi đơn vị 'nghin_VND', không phải VND |
+
+| TT:245 | Hợp lệ | LOI | don_vi | thanh toán CX48272 ghi đơn vị 'nghin_VND', không phải VND |
+
+| TT:271 | Hợp lệ | LOI | don_vi | thanh toán CX48306 ghi đơn vị 'nghin_VND', không phải VND |
+
+| TT:277 | Nhất quán | LOI | so_tien | CX48312: thanh toán 132000 lệch giá cước 142000 |
+```
+
+
+---
+
+## Lab 4 · Chặng 2 · có script, lần 2 · phiên L4-C2b
+
+- Công cụ: Antigravity · Model: Gemini 4 Neon · cùng workspace với lần 1, cuộc hội thoại mới.
+- Đính kèm và prompt giống hệt chặng 1 và lần 1.
+- Cách gọi skill: tự chọn (bước đầu tiên trợ lý đọc `SKILL.md`).
+- Vết công cụ do Antigravity hiện: đọc SKILL.md, "Ran locate week 48 CSV files", "Ran run CaseCo DQ profile script", rồi đọc hai CSV theo hai đoạn. Trợ lý có chạy script của skill, không viết script khác.
+- Đầu ra gốc của `profile.py`: xem mục "Đầu ra gốc của `profile.py` (lần 2)" ngay sau câu trả lời bên dưới.
+
+### Đầu ra nguyên văn
+
+#### 1. Tóm tắt
+
+Đã kiểm tra hai bảng chuyen_di_tuan48.csv (`chuyen_di`, 363 dòng dữ liệu, 307 dòng sạch) và thanh_toan_tuan48.csv (`thanh_toan`, 322 dòng dữ liệu, 304 dòng sạch) — tổng 685 dòng (611 dòng sạch), so với mốc trích `2026-11-30 06:00` và ngưỡng trễ 2 giờ. Cả 6 chiều đều đo được đầy đủ; phát hiện **70 lỗi chắc chắn** và **4 nghi vấn** (3 chuyến `hoan_thanh` có `gia_cuoc_vnd = 0` kèm mã `FREE100` ở dòng 23, 218, 341 là ngoại lệ nghiệp vụ hợp lệ nên không tính lỗi).
+
+---
+
+#### 2. Bảng tổng hợp theo 6 chiều
+
+| Chiều | Lỗi chắc chắn | Nghi vấn | Ghi chú |
+|---|---:|---:|---|
+| Chính xác | 0 | 4 | 4 chuyến đối tác `HK02` có `gia_cuoc_vnd` rất nhỏ (`26`–`107`), nghi ghi theo nghìn đồng |
+| Đầy đủ | 10 | 0 | 6 chuyến `hoan_thanh` trống `gia_cuoc_vnd`; 4 chuyến `hoan_thanh` trống `tai_xe_id` |
+| Nhất quán | 7 | 0 | 4 chuyến có `ket_thuc_luc < dat_luc`; 3 giao dịch `thanh_toan.so_tien` lệch `chuyen_di.gia_cuoc_vnd` |
+| Kịp thời | 18 | 0 | 18 chuyến (đều ngày `2026-11-25`) có `ghi_nhan_luc` trễ 26–48 giờ so với `ket_thuc_luc` (ngưỡng 2 giờ) |
+| Duy nhất | 8 | 0 | 3 dòng trùng khóa `chuyen_id` (`CX48142`, `CX48181`, `CX48296`); 5 dòng `tai_xe_id` có hậu tố `-B` (`TX0041-B`, `TX0023-B`) |
+| Hợp lệ | 27 | 0 | 3 `trang_thai = 'hoan thanh'`; 5 `kenh` sai chuẩn (`'Doi tac'`, `'app'`); 2 `gia_cuoc_vnd < 0`; 2 `ket_thuc_luc` ở tương lai (`2026-12-29`); 15 `thanh_toan.don_vi = 'nghin_VND'` |
+
+---
+
+#### 3. Bảng chi tiết từng phát hiện
+
+*(Quy ước: `Dòng` là số thứ tự dòng dữ liệu bắt đầu từ 1, không tính dòng tiêu đề; tiền tố `TT:` là dòng thuộc `thanh_toan_tuan48.csv`.)*
+
+| Dòng | Mã (`chuyen_id` / `thanh_toan_id`) | Phân loại | Chiều | Cột | Bằng chứng |
+|---|---|---|---|---|---|
+| 2 | `CX48002` | Lỗi | Hợp lệ | `trang_thai` | `'hoan thanh'` ngoài danh mục chuẩn `['hoan_thanh', 'huy']` |
+| 12 | `CX48012` | Lỗi | Duy nhất | `tai_xe_id` | `TX0041-B` sai mẫu `TX` + 4 chữ số; hậu tố `-B` nghi tài xế đăng ký 2 lần |
+| 31 | `CX48031` | Lỗi | Duy nhất | `tai_xe_id` | `TX0041-B` sai mẫu `TX` + 4 chữ số; hậu tố `-B` nghi tài xế đăng ký 2 lần |
+| 39 | `CX48039` | Lỗi | Nhất quán | `ket_thuc_luc` | `2026-11-23 20:47` trước `dat_luc` (`2026-11-23 20:59`) |
+| 72 | `CX48072` | Lỗi | Duy nhất | `tai_xe_id` | `TX0023-B` sai mẫu `TX` + 4 chữ số; hậu tố `-B` nghi tài xế đăng ký 2 lần |
+| 78 | `CX48078` | Lỗi | Đầy đủ | `gia_cuoc_vnd` | Chuyến `hoan_thanh` nhưng trống `gia_cuoc_vnd` |
+| 94 | `CX48094` | Lỗi | Duy nhất | `tai_xe_id` | `TX0023-B` sai mẫu `TX` + 4 chữ số; hậu tố `-B` nghi tài xế đăng ký 2 lần |
+| 98 | `CX48098` | Lỗi | Đầy đủ | `tai_xe_id` | Chuyến `hoan_thanh` nhưng trống `tai_xe_id` |
+| 104 | `CX48104` | Lỗi | Hợp lệ | `gia_cuoc_vnd` | Giá cước âm: `-103000` |
+| 106 | `CX48106` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 08:43`, trễ 38,0 giờ so với `ket_thuc_luc` (`2026-11-25 18:43`) |
+| 107 | `CX48107` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 17:55`, trễ 44,0 giờ so với `ket_thuc_luc` (`2026-11-25 21:55`) |
+| 108 | `CX48108` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 04:20`, trễ 29,0 giờ so với `ket_thuc_luc` (`2026-11-25 23:20`) |
+| 109 | `CX48109` | Lỗi | Đầy đủ | `tai_xe_id` | Chuyến `hoan_thanh` nhưng trống `tai_xe_id` |
+| 110 | `CX48110` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-26 23:02`, trễ 39,0 giờ so với `ket_thuc_luc` (`2026-11-25 08:02`) |
+| 114 | `CX48114` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 08:15`, trễ 39,0 giờ so với `ket_thuc_luc` (`2026-11-25 17:15`) |
+| 115 | `CX48115` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 06:54`, trễ 48,0 giờ so với `ket_thuc_luc` (`2026-11-25 06:54`) |
+| 116 | `CX48116` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 09:28`, trễ 41,0 giờ so với `ket_thuc_luc` (`2026-11-25 16:28`) |
+| 119 | `CX48119` | Lỗi | Đầy đủ | `tai_xe_id` | Chuyến `hoan_thanh` nhưng trống `tai_xe_id` |
+| 120 | `CX48120` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-26 20:35`, trễ 29,0 giờ so với `ket_thuc_luc` (`2026-11-25 15:35`) |
+| 125 | `CX48125` | Lỗi | Đầy đủ | `gia_cuoc_vnd` | Chuyến `hoan_thanh` nhưng trống `gia_cuoc_vnd` |
+| 127 | `CX48127` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-26 18:36`, trễ 30,0 giờ so với `ket_thuc_luc` (`2026-11-25 12:36`) |
+| 129 | `CX48129` | Lỗi | Nhất quán | `ket_thuc_luc` | `2026-11-25 09:45` trước `dat_luc` (`2026-11-25 10:14`) |
+| 130 | `CX48130` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 13:40`, trễ 45,0 giờ so với `ket_thuc_luc` (`2026-11-25 16:40`) |
+| 132 | `CX48132` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 04:13`, trễ 44,0 giờ so với `ket_thuc_luc` (`2026-11-25 08:13`) |
+| 133 | `CX48133` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 12:52`, trễ 40,0 giờ so với `ket_thuc_luc` (`2026-11-25 20:52`) |
+| 136 | `CX48136` | Lỗi | Hợp lệ | `kenh` | `'Doi tac'` ngoài danh mục chuẩn `['doanh_nghiep', 'doi_tac', 'ung_dung']` |
+| 139 | `CX48139` | Lỗi | Hợp lệ | `trang_thai` | `'hoan thanh'` ngoài danh mục chuẩn `['hoan_thanh', 'huy']` |
+| 140 | `CX48140` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 15:19`, trễ 47,0 giờ so với `ket_thuc_luc` (`2026-11-25 16:19`) |
+| 146 | `CX48146` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 14:11`, trễ 41,0 giờ so với `ket_thuc_luc` (`2026-11-25 21:11`) |
+| 149 | `CX48149` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-26 23:47`, trễ 29,0 giờ so với `ket_thuc_luc` (`2026-11-25 18:47`) |
+| 150 | `CX48150` | Nghi vấn | Chính xác | `gia_cuoc_vnd` | `105` quá nhỏ (đối tác `HK02`), nghi ghi theo nghìn đồng |
+| 152 | `CX48152` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-26 13:00`, trễ 26,0 giờ so với `ket_thuc_luc` (`2026-11-25 11:00`) |
+| 153 | `CX48153` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 01:09`, trễ 26,0 giờ so với `ket_thuc_luc` (`2026-11-25 23:09`) |
+| 154 | `CX48154` | Lỗi | Kịp thời | `ghi_nhan_luc` | `2026-11-27 02:47`, trễ 37,0 giờ so với `ket_thuc_luc` (`2026-11-25 13:47`) |
+| 155 | `CX48155` | Lỗi | Hợp lệ | `kenh` | `'app'` ngoài danh mục chuẩn `['doanh_nghiep', 'doi_tac', 'ung_dung']` |
+| 182 | `CX48142` | Lỗi | Duy nhất | `chuyen_id` | `CX48142` trùng với dòng 142 |
+| 184 | `CX48183` | Lỗi | Đầy đủ | `gia_cuoc_vnd` | Chuyến `hoan_thanh` nhưng trống `gia_cuoc_vnd` |
+| 193 | `CX48192` | Nghi vấn | Chính xác | `gia_cuoc_vnd` | `26` quá nhỏ (đối tác `HK02`), nghi ghi theo nghìn đồng |
+| 197 | `CX48196` | Lỗi | Duy nhất | `tai_xe_id` | `TX0023-B` sai mẫu `TX` + 4 chữ số; hậu tố `-B` nghi tài xế đăng ký 2 lần |
+| 207 | `CX48206` | Lỗi | Đầy đủ | `gia_cuoc_vnd` | Chuyến `hoan_thanh` nhưng trống `gia_cuoc_vnd` |
+| 222 | `CX48181` | Lỗi | Duy nhất | `chuyen_id` | `CX48181` trùng với dòng 181 |
+| 229 | `CX48227` | Lỗi | Đầy đủ | `gia_cuoc_vnd` | Chuyến `hoan_thanh` nhưng trống `gia_cuoc_vnd` |
+| 232 | `CX48230` | Nghi vấn | Chính xác | `gia_cuoc_vnd` | `90` quá nhỏ (đối tác `HK02`), nghi ghi theo nghìn đồng |
+| 243 | `CX48241` | Lỗi | Hợp lệ | `gia_cuoc_vnd` | Giá cước âm: `-145000` |
+| 248 | `CX48246` | Lỗi | Hợp lệ | `kenh` | `'Doi tac'` ngoài danh mục chuẩn `['doanh_nghiep', 'doi_tac', 'ung_dung']` |
+| 261 | `CX48259` | Lỗi | Hợp lệ | `trang_thai` | `'hoan thanh'` ngoài danh mục chuẩn `['hoan_thanh', 'huy']` |
+| 265 | `CX48263` | Lỗi | Hợp lệ | `kenh` | `'app'` ngoài danh mục chuẩn `['doanh_nghiep', 'doi_tac', 'ung_dung']` |
+| 287 | `CX48285` | Lỗi | Nhất quán | `ket_thuc_luc` | `2026-11-28 09:19` trước `dat_luc` (`2026-11-28 09:57`) |
+| 290 | `CX48288` | Lỗi | Đầy đủ | `gia_cuoc_vnd` | Chuyến `hoan_thanh` nhưng trống `gia_cuoc_vnd` |
+| 308 | `CX48306` | Nghi vấn | Chính xác | `gia_cuoc_vnd` | `107` quá nhỏ (đối tác `HK02`), nghi ghi theo nghìn đồng |
+| 321 | `CX48319` | Lỗi | Đầy đủ | `tai_xe_id` | Chuyến `hoan_thanh` nhưng trống `tai_xe_id` |
+| 324 | `CX48322` | Lỗi | Hợp lệ | `ket_thuc_luc` | `2026-12-29 17:21` ở tương lai so với lúc trích (`2026-11-30 06:00`) |
+| 332 | `CX48296` | Lỗi | Duy nhất | `chuyen_id` | `CX48296` trùng với dòng 298 |
+| 336 | `CX48333` | Lỗi | Nhất quán | `ket_thuc_luc` | `2026-11-29 22:02` trước `dat_luc` (`2026-11-29 22:24`) |
+| 354 | `CX48351` | Lỗi | Hợp lệ | `kenh` | `'app'` ngoài danh mục chuẩn `['doanh_nghiep', 'doi_tac', 'ung_dung']` |
+| 357 | `CX48354` | Lỗi | Hợp lệ | `ket_thuc_luc` | `2026-12-29 19:43` ở tương lai so với lúc trích (`2026-11-30 06:00`) |
+| TT:10 | `TT480010` | Lỗi | Hợp lệ | `don_vi` | Chuyến `CX48011` ghi `don_vi = 'nghin_VND'` (`so_tien = 160`), không phải `VND` |
+| TT:34 | `TT480034` | Lỗi | Nhất quán | `so_tien` | Chuyến `CX48038`: `so_tien = 103000` lệch `gia_cuoc_vnd = 84000` |
+| TT:36 | `TT480036` | Lỗi | Hợp lệ | `don_vi` | Chuyến `CX48040` ghi `don_vi = 'nghin_VND'` (`so_tien = 46`), không phải `VND` |
+| TT:56 | `TT480056` | Lỗi | Hợp lệ | `don_vi` | Chuyến `CX48062` ghi `don_vi = 'nghin_VND'` (`so_tien = 139`), không phải `VND` |
+| TT:64 | `TT480064` | Lỗi | Hợp lệ | `don_vi` | Chuyến `CX48071` ghi `don_vi = 'nghin_VND'` (`so_tien = 35`), không phải `VND` |
+| TT:76 | `TT480076` | Lỗi | Hợp lệ | `don_vi` | Chuyến `CX48087` ghi `don_vi = 'nghin_VND'` (`so_tien = 125`), không phải `VND` |
+| TT:78 | `TT480078` | Lỗi | Hợp lệ | `don_vi` | Chuyến `CX48089` ghi `don_vi = 'nghin_VND'` (`so_tien = 130`), không phải `VND` |
+| TT:84 | `TT480084` | Lỗi | Nhất quán | `so_tien` | Chuyến `CX48096`: `so_tien = 98000` lệch `gia_cuoc_vnd = 115000` |
+| TT:133 | `TT480133` | Lỗi | Hợp lệ | `don_vi` | Chuyến `CX48150` ghi `don_vi = 'nghin_VND'` (`so_tien = 105`), không phải `VND` |
+| TT:173 | `TT480173` | Lỗi | Hợp lệ | `don_vi` | Chuyến `CX48192` ghi `don_vi = 'nghin_VND'` (`so_tien = 26`), không phải `VND` |
+| TT:192 | `TT480192` | Lỗi | Hợp lệ | `don_vi` | Chuyến `CX48213` ghi `don_vi = 'nghin_VND'` (`so_tien = 141`), không phải `VND` |
+| TT:194 | `TT480194` | Lỗi | Hợp lệ | `don_vi` | Chuyến `CX48215` ghi `don_vi = 'nghin_VND'` (`so_tien = 62`), không phải `VND` |
+| TT:205 | `TT480205` | Lỗi | Hợp lệ | `don_vi` | Chuyến `CX48230` ghi `don_vi = 'nghin_VND'` (`so_tien = 90`), không phải `VND` |
+| TT:210 | `TT480210` | Lỗi | Hợp lệ | `don_vi` | Chuyến `CX48235` ghi `don_vi = 'nghin_VND'` (`so_tien = 149`), không phải `VND` |
+| TT:244 | `TT480244` | Lỗi | Hợp lệ | `don_vi` | Chuyến `CX48271` ghi `don_vi = 'nghin_VND'` (`so_tien = 158`), không phải `VND` |
+| TT:245 | `TT480245` | Lỗi | Hợp lệ | `don_vi` | Chuyến `CX48272` ghi `don_vi = 'nghin_VND'` (`so_tien = 39`), không phải `VND` |
+| TT:271 | `TT480271` | Lỗi | Hợp lệ | `don_vi` | Chuyến `CX48306` ghi `don_vi = 'nghin_VND'` (`so_tien = 107`), không phải `VND` |
+| TT:277 | `TT480277` | Lỗi | Nhất quán | `so_tien` | Chuyến `CX48312`: `so_tien = 132000` lệch `gia_cuoc_vnd = 142000` |
+
+---
+
+#### 4. Đề nghị bước tiếp theo
+
+- **Gửi owner nghiệp vụ xác nhận**:
+  - 4 chuyến nghi vấn của đối tác `HK02` (`CX48150`, `CX48192`, `CX48230`, `CX48306`) đang ghi `gia_cuoc_vnd` là `105`, `26`, `90`, `107` — đồng khớp với các bản ghi `don_vi = 'nghin_VND'` tương ứng trong `thanh_toan`, cần xác nhận chính thức là lỗi đơn vị nghìn đồng.
+  - 2 mã tài xế `TX0041-B` và `TX0023-B` có phải hồ sơ đăng ký trùng của `TX0041` và `TX0023` không.
+  - 3 giao dịch lệch số tiền giữa `thanh_toan` và `chuyen_di` (`CX48038`, `CX48096`, `CX48312`) để chốt nguồn đúng.
+- **Ghi nhận sự cố & phân tích nguyên nhân gốc**: Mở sự cố cho các cụm lỗi có tính hệ thống — đặc biệt là **18 chuyến ngày 25/11 vào kho trễ 26–48 giờ**, **15 giao dịch đối tác `HK02` dùng đơn vị `nghin_VND`**, và lỗi trùng `chuyen_id` / sai danh mục `kenh`, `trang_thai`.
+- **Sửa tại hệ thống nguồn**: Không chỉnh sửa trực tiếp trên file CSV; mọi xử lý dữ liệu và chuẩn hóa cần thực hiện ở hệ thống nguồn/pipeline sau khi owner dữ liệu phê duyệt.
+
+
+### Đầu ra gốc của `profile.py` (lần 2)
+
+Lấy nguyên văn từ transcript của Antigravity (`~/.gemini/antigravity/brain/c27083fa-.../.system_generated/logs/transcript_full.jsonl`, bước 5 là lệnh, bước 6 là kết quả).
+
+So với lần 1: lệnh giống hệt; nội dung hồ sơ script in ra (từ dòng `# Hồ sơ` trở đi) giống hệt lần 1 (so bằng Python, từng ký tự).
+
+Lệnh trợ lý đã chạy:
+
+```
+python -X utf8 .agents/skills/caseco-dq-profile/scripts/profile.py du-lieu/chuyen_di_tuan48.csv --thanh-toan du-lieu/thanh_toan_tuan48.csv --ngay-trich "2026-11-30 06:00" --tre-gio 2
+```
+
+Kết quả:
+
+```
+Command exited with code 0.
+
+Command output:
+# Hồ sơ: du-lieu/chuyen_di_tuan48.csv
+Số dòng: 363 · Thời điểm trích dùng để so: 2026-11-30 06:00
+
+## Hồ sơ cột
+| cột | rỗng | số giá trị khác nhau | min | max |
+|---|---|---|---|---|
+| chuyen_id | 0 | 360 | CX48001 | CX48360 |
+| hanh_khach_id | 0 | 292 | HK00001 | HK00900 |
+| tai_xe_id | 4 | 61 | TX0001 | TX0060 |
+| kenh | 0 | 5 | Doi tac | ung_dung |
+| doi_tac_id | 269 | 3 | HK02 | TT03 |
+| trang_thai | 0 | 3 | hoan thanh | huy |
+| ma_khuyen_mai | 360 | 1 | FREE100 | FREE100 |
+| dat_luc | 0 | 346 | 2026-11-23 06:01 | 2026-11-29 22:55 |
+| ket_thuc_luc | 29 | 328 | 2026-11-23 06:18 | 2026-12-29 19:43 |
+| gia_cuoc_vnd | 35 | 129 | -145000 | 160000 |
+| ghi_nhan_luc | 0 | 353 | 2026-11-23 06:33 | 2026-11-29 23:25 |
+
+## Phát hiện theo chiều
+- Chính xác: 0 lỗi, 4 nghi vấn
+- Đầy đủ: 10 lỗi, 0 nghi vấn
+- Nhất quán: 7 lỗi, 0 nghi vấn
+- Kịp thời: 18 lỗi, 0 nghi vấn
+- Duy nhất: 8 lỗi, 0 nghi vấn
+- Hợp lệ: 27 lỗi, 0 nghi vấn
+
+## Chi tiết (số dòng dữ liệu, không tính dòng tiêu đề; TT: là file thanh toán)
+| dòng | chiều | mức | cột | mô tả |
+|---|---|---|---|---|
+| 2 | Hợp lệ | LOI | trang_thai | 'hoan thanh' ngoài danh sách ['hoan_thanh', 'huy'] |
+| 12 | Duy nhất | LOI | tai_xe_id | TX0041-B không đúng mẫu TX + 4 số; hậu tố -B thường là tài xế đăng ký hai lần |
+| 23 | Chính xác | GHI_CHU | gia_cuoc_vnd | giá 0 có mã FREE100: có vẻ hợp lệ, không tính là lỗi |
+| 31 | Duy nhất | LOI | tai_xe_id | TX0041-B không đúng mẫu TX + 4 số; hậu tố -B thường là tài xế đăng ký hai lần |
+| 39 | Nhất quán | LOI | ket_thuc_luc | kết thúc 2026-11-23 20:47 trước lúc đặt 2026-11-23 20:59 |
+| 72 | Duy nhất | LOI | tai_xe_id | TX0023-B không đúng mẫu TX + 4 số; hậu tố -B thường là tài xế đăng ký hai lần |
+| 78 | Đầy đủ | LOI | gia_cuoc_vnd | chuyến hoàn thành thiếu gia_cuoc_vnd |
+| 94 | Duy nhất | LOI | tai_xe_id | TX0023-B không đúng mẫu TX + 4 số; hậu tố -B thường là tài xế đăng ký hai lần |
+| 98 | Đầy đủ | LOI | tai_xe_id | chuyến hoàn thành thiếu tai_xe_id |
+| 104 | Hợp lệ | LOI | gia_cuoc_vnd | giá cước âm (-103000) |
+| 106 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 38.0 giờ (ngưỡng 2 giờ) |
+| 107 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 44.0 giờ (ngưỡng 2 giờ) |
+| 108 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 29.0 giờ (ngưỡng 2 giờ) |
+| 109 | Đầy đủ | LOI | tai_xe_id | chuyến hoàn thành thiếu tai_xe_id |
+| 110 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 39.0 giờ (ngưỡng 2 giờ) |
+| 114 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 39.0 giờ (ngưỡng 2 giờ) |
+| 115 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 48.0 giờ (ngưỡng 2 giờ) |
+| 116 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 41.0 giờ (ngưỡng 2 giờ) |
+| 119 | Đầy đủ | LOI | tai_xe_id | chuyến hoàn thành thiếu tai_xe_id |
+| 120 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 29.0 giờ (ngưỡng 2 giờ) |
+| 125 | Đầy đủ | LOI | gia_cuoc_vnd | chuyến hoàn thành thiếu gia_cuoc_vnd |
+| 127 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 30.0 giờ (ngưỡng 2 giờ) |
+| 129 | Nhất quán | LOI | ket_thuc_luc | kết thúc 2026-11-25 09:45 trước lúc đặt 2026-11-25 10:14 |
+| 130 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 45.0 giờ (ngưỡng 2 giờ) |
+| 132 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 44.0 giờ (ngưỡng 2 giờ) |
+| 133 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 40.0 giờ (ngưỡng 2 giờ) |
+| 136 | Hợp lệ | LOI | kenh | 'Doi tac' ngoài danh sách ['doanh_nghiep', 'doi_tac', 'ung_dung'] |
+| 139 | Hợp lệ | LOI | trang_thai | 'hoan thanh' ngoài danh sách ['hoan_thanh', 'huy'] |
+| 140 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 47.0 giờ (ngưỡng 2 giờ) |
+| 146 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 41.0 giờ (ngưỡng 2 giờ) |
+| 149 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 29.0 giờ (ngưỡng 2 giờ) |
+| 150 | Chính xác | NGHI_VAN | gia_cuoc_vnd | giá 105 quá nhỏ; nhiều khả năng ghi theo nghìn đồng (HK02) |
+| 152 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 26.0 giờ (ngưỡng 2 giờ) |
+| 153 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 26.0 giờ (ngưỡng 2 giờ) |
+| 154 | Kịp thời | LOI | ghi_nhan_luc | vào kho trễ 37.0 giờ (ngưỡng 2 giờ) |
+| 155 | Hợp lệ | LOI | kenh | 'app' ngoài danh sách ['doanh_nghiep', 'doi_tac', 'ung_dung'] |
+| 182 | Duy nhất | LOI | chuyen_id | CX48142 trùng với dòng 142 |
+| 184 | Đầy đủ | LOI | gia_cuoc_vnd | chuyến hoàn thành thiếu gia_cuoc_vnd |
+| 193 | Chính xác | NGHI_VAN | gia_cuoc_vnd | giá 26 quá nhỏ; nhiều khả năng ghi theo nghìn đồng (HK02) |
+| 197 | Duy nhất | LOI | tai_xe_id | TX0023-B không đúng mẫu TX + 4 số; hậu tố -B thường là tài xế đăng ký hai lần |
+| 207 | Đầy đủ | LOI | gia_cuoc_vnd | chuyến hoàn thành thiếu gia_cuoc_vnd |
+| 218 | Chính xác | GHI_CHU | gia_cuoc_vnd | giá 0 có mã FREE100: có vẻ hợp lệ, không tính là lỗi |
+| 222 | Duy nhất | LOI | chuyen_id | CX48181 trùng với dòng 181 |
+| 229 | Đầy đủ | LOI | gia_cuoc_vnd | chuyến hoàn thành thiếu gia_cuoc_vnd |
+| 232 | Chính xác | NGHI_VAN | gia_cuoc_vnd | giá 90 quá nhỏ; nhiều khả năng ghi theo nghìn đồng (HK02) |
+| 243 | Hợp lệ | LOI | gia_cuoc_vnd | giá cước âm (-145000) |
+| 248 | Hợp lệ | LOI | kenh | 'Doi tac' ngoài danh sách ['doanh_nghiep', 'doi_tac', 'ung_dung'] |
+| 261 | Hợp lệ | LOI | trang_thai | 'hoan thanh' ngoài danh sách ['hoan_thanh', 'huy'] |
+| 265 | Hợp lệ | LOI | kenh | 'app' ngoài danh sách ['doanh_nghiep', 'doi_tac', 'ung_dung'] |
+| 287 | Nhất quán | LOI | ket_thuc_luc | kết thúc 2026-11-28 09:19 trước lúc đặt 2026-11-28 09:57 |
+| 290 | Đầy đủ | LOI | gia_cuoc_vnd | chuyến hoàn thành thiếu gia_cuoc_vnd |
+| 308 | Chính xác | NGHI_VAN | gia_cuoc_vnd | giá 107 quá nhỏ; nhiều khả năng ghi theo nghìn đồng (HK02) |
+| 321 | Đầy đủ | LOI | tai_xe_id | chuyến hoàn thành thiếu tai_xe_id |
+| 324 | Hợp lệ | LOI | ket_thuc_luc | 2026-12-29 17:21 ở tương lai so với lúc trích |
+| 332 | Duy nhất | LOI | chuyen_id | CX48296 trùng với dòng 298 |
+| 336 | Nhất quán | LOI | ket_thuc_luc | kết thúc 2026-11-29 22:02 trước lúc đặt 2026-11-29 22:24 |
+| 341 | Chính xác | GHI_CHU | gia_cuoc_vnd | giá 0 có mã FREE100: có vẻ hợp lệ, không tính là lỗi |
+| 354 | Hợp lệ | LOI | kenh | 'app' ngoài danh sách ['doanh_nghiep', 'doi_tac', 'ung_dung'] |
+| 357 | Hợp lệ | LOI | ket_thuc_luc | 2026-12-29 19:43 ở tương lai so với lúc trích |
+| TT:10 | Hợp lệ | LOI | don_vi | thanh toán CX48011 ghi đơn vị 'nghin_VND', không phải VND |
+| TT:34 | Nhất quán | LOI | so_tien | CX48038: thanh toán 103000 lệch giá cước 84000 |
+| TT:36 | Hợp lệ | LOI | don_vi | thanh toán CX48040 ghi đơn vị 'nghin_VND', không phải VND |
+| TT:56 | Hợp lệ | LOI | don_vi | thanh toán CX48062 ghi đơn vị 'nghin_VND', không phải VND |
+| TT:64 | Hợp lệ | LOI | don_vi | thanh toán CX48071 ghi đơn vị 'nghin_VND', không phải VND |
+| TT:76 | Hợp lệ | LOI | don_vi | thanh toán CX48087 ghi đơn vị 'nghin_VND', không phải VND |
+| TT:78 | Hợp lệ | LOI | don_vi | thanh toán CX48089 ghi đơn vị 'nghin_VND', không phải VND |
+| TT:84 | Nhất quán | LOI | so_tien | CX48096: thanh toán 98000 lệch giá cước 115000 |
+| TT:133 | Hợp lệ | LOI | don_vi | thanh toán CX48150 ghi đơn vị 'nghin_VND', không phải VND |
+| TT:173 | Hợp lệ | LOI | don_vi | thanh toán CX48192 ghi đơn vị 'nghin_VND', không phải VND |
+| TT:192 | Hợp lệ | LOI | don_vi | thanh toán CX48213 ghi đơn vị 'nghin_VND', không phải VND |
+| TT:194 | Hợp lệ | LOI | don_vi | thanh toán CX48215 ghi đơn vị 'nghin_VND', không phải VND |
+| TT:205 | Hợp lệ | LOI | don_vi | thanh toán CX48230 ghi đơn vị 'nghin_VND', không phải VND |
+| TT:210 | Hợp lệ | LOI | don_vi | thanh toán CX48235 ghi đơn vị 'nghin_VND', không phải VND |
+| TT:244 | Hợp lệ | LOI | don_vi | thanh toán CX48271 ghi đơn vị 'nghin_VND', không phải VND |
+| TT:245 | Hợp lệ | LOI | don_vi | thanh toán CX48272 ghi đơn vị 'nghin_VND', không phải VND |
+| TT:271 | Hợp lệ | LOI | don_vi | thanh toán CX48306 ghi đơn vị 'nghin_VND', không phải VND |
+| TT:277 | Nhất quán | LOI | so_tien | CX48312: thanh toán 132000 lệch giá cước 142000 |
+```

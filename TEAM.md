@@ -1,8 +1,8 @@
 # TEAM · Track 5 · Day 04
 
-- **Tên nhóm**
-- **Lớp**
-- **Nhóm red-team của chúng tôi trong Lab 4 (nhóm bên cạnh)**
+- **Tên nhóm** Zephyrus (một thành viên, làm một mình)
+- **Lớp** E305
+- **Nhóm red-team của chúng tôi trong Lab 4 (nhóm bên cạnh)** Không có nhóm bên cạnh vì làm một mình; tự red-team bằng Gemini 4 Neon (chờ coach xác nhận cách làm này)
 
 ## Thành viên
 
@@ -10,8 +10,7 @@
 
 | STT | Tên GitHub | Họ và tên (bản riêng) | MSSV (bản riêng) | Phần việc trước Ngày 5 |
 |---:|---|---|---|---|
-| 1 | | | | |
-| 2 | | | | |
+| 1 | @Thanhnt-da | Nguyễn Trường Thành | 2A202603512 | Cả bốn mảng: quy tắc SQL, SLA, lineage cột, hợp đồng và charter |
 
 ## Vai trong ba chu trình và Lab 4
 
@@ -19,16 +18,16 @@ Vai đổi sau mỗi chu trình: **Người gõ** (gõ SKILL.md và nạp bản 
 
 | Phần | Người gõ | Người đọc slide | Người thử |
 |---|---|---|---|
-| Chu trình 1 · skill hồ sơ | | | |
-| Chu trình 2 · skill quy tắc | | | |
-| Chu trình 3 · skill sự cố | | | |
-| Lab 4 · skill-off | | | |
+| Chu trình 1 · skill hồ sơ | @Thanhnt-da | @Thanhnt-da | @Thanhnt-da |
+| Chu trình 2 · skill quy tắc | @Thanhnt-da | @Thanhnt-da | @Thanhnt-da |
+| Chu trình 3 · skill sự cố | @Thanhnt-da | @Thanhnt-da | @Thanhnt-da |
+| Lab 4 · skill-off | @Thanhnt-da | @Thanhnt-da | @Thanhnt-da |
 
 ## INDIVIDUAL
 
 Mỗi bạn sao chép mục dưới đây và ghi một việc cụ thể mình đã làm cùng một điều mình học được. Bài viết cá nhân nộp riêng trên LMS.
 
-### @ten-github
+### @Thanhnt-da
 
 - **Phần tôi đã đóng góp**
 - **Điều tôi học được**
