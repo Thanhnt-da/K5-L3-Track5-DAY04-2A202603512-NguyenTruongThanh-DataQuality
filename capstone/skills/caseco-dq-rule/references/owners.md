@@ -2,8 +2,8 @@
 
 | CDE | Owner nghiệp vụ | Steward | Custodian |
 |---|---|---|---|
-| chuyen_di.gia_cuoc_vnd | | | |
-| thanh_toan.so_tien, thanh_toan.don_vi | | | |
-| chuyen_di.trang_thai | | | |
-| chuyen_di.tai_xe_id | | | |
-| chuyen_di.kenh | | | |
+| chuyen_di.gia_cuoc_vnd | Trưởng khối Vận hành | Steward dữ liệu chuyến đi | Data Engineering |
+| thanh_toan.so_tien, thanh_toan.don_vi | Trưởng khối Tài chính | Steward dữ liệu doanh thu | Data Engineering |
+| chuyen_di.trang_thai | Trưởng khối Vận hành | Steward dữ liệu chuyến đi | Data Engineering |
+| chuyen_di.tai_xe_id | Trưởng khối Vận hành | Steward dữ liệu chuyến đi | Data Engineering |
+| chuyen_di.kenh | Trưởng khối Vận hành | Steward dữ liệu chuyến đi | Data Engineering |
