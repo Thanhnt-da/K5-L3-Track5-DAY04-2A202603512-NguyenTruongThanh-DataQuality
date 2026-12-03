@@ -11,7 +11,7 @@ description: Ghi sự cố chất lượng dữ liệu CaseCo vào nhật ký v�
 2. Viết 5 lần "vì sao", mỗi lần dẫn một dữ kiện (D1, D2,...). Nếu không đủ dữ kiện cho lần hỏi tiếp theo, trợ lý AI dừng chuỗi vì sao ở đó, để trống nguyên nhân gốc và chưa gọi tên nhánh xương cá. Ghi vào mục "Cần hỏi thêm" danh sách câu hỏi cần trả lời và ai cần trả lời chúng. Sự cố vẫn để mở khi nguyên nhân gốc còn trống.
 3. Gọi tên nhánh xương cá của nguyên nhân gốc.
 4. Điền nhật ký theo `assets/nhat-ky-mau.md`.
-5. Đề xuất một cách sửa ở nguồn và một quy tắc mới.
+5. Đề xuất một cách sửa ở nguồn và một quy tắc mới. Đây chỉ là đề xuất, không mặc định ngưỡng 100%, và phải ghi rõ nhãn "đề xuất" để owner nghiệp vụ duyệt.
 
 ## Mức độ và SLA
 
