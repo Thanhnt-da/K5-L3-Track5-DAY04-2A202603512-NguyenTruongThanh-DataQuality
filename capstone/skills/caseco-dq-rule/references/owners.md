@@ -7,3 +7,7 @@
 | chuyen_di.trang_thai | Trưởng khối Vận hành | Steward dữ liệu chuyến đi | Data Engineering |
 | chuyen_di.tai_xe_id | Trưởng khối Vận hành | Steward dữ liệu chuyến đi | Data Engineering |
 | chuyen_di.kenh | Trưởng khối Vận hành | Steward dữ liệu chuyến đi | Data Engineering |
+| chuyen_di.chuyen_id | Trưởng khối Vận hành | Steward dữ liệu chuyến đi | Data Engineering |
+| chuyen_di.ghi_nhan_luc | Trưởng khối Vận hành | Steward dữ liệu chuyến đi | Data Engineering |
+| chuyen_di.ket_thuc_luc | Trưởng khối Vận hành | Steward dữ liệu chuyến đi | Data Engineering |
+| thanh_toan.chuyen_id | Trưởng khối Tài chính | Steward dữ liệu doanh thu | Data Engineering |
