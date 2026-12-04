@@ -29,7 +29,7 @@ Mỗi bạn sao chép mục dưới đây và ghi một việc cụ thể mình 
 
 ### @Thanhnt-da
 
-- **Phần tôi đã đóng góp**
-- **Điều tôi học được**
+- **Phần tôi đã đóng góp:** Xây dựng và kiểm thử trọn bộ 3 Agent Skills (`caseco-dq-profile`, `caseco-dq-rule`, `caseco-dq-incident`), bảng `owners.md`, phiếu săn lỗi 10 dòng, toàn bộ Lab 4 (chặng 1–4, 8 thẻ red-team, nhật ký sự cố `DQ-1`) và bộ bài tập trước Ngày 5 (`quy-tac-cde.md`, `dq_rules.sql`, `sla.csv`, `lineage-cot.md`, `hop-dong-chat-luong.md`, `charter-v0.md`, `muc-truong-thanh.md`).
+- **Điều tôi học được:** Kết hợp script tất định với hướng dẫn bằng chữ trong `SKILL.md` giúp vừa đảm bảo kết quả lặp lại 100% giữa các lần chạy vừa giữ vững ranh giới nghiệp vụ (không sửa file, không bịa owner, không báo động giả với `FREE100`/chuyến `huy`), đồng thời hiểu cách cạnh lineage `INDIRECT` (`FILTER`, `JOIN`, `CONDITIONAL`) làm lỗi lan âm thầm tới báo cáo và gây lệch huấn luyện–lúc chạy.
 
 Fork của bài lab hiển thị công khai. Dùng tên GitHub và để trống hai cột họ tên, MSSV trong bản đẩy lên fork. Nếu lớp cần các thông tin này, điền vào bản riêng và gửi qua kênh do giảng viên chỉ định.

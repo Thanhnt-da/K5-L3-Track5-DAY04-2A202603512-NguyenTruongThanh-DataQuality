@@ -1,1 +1,14 @@
 ma_quy_tac,cde,chieu,nguong,hanh_dong,muc_do,owner,sla_khoanh_vung_gio,bao_cho
+DQ-R01,chuyen_di.gia_cuoc_vnd,Hợp lệ,0 dòng/ngày,chan,1,Trưởng khối Vận hành,12,Giám đốc Kinh doanh; Steward dữ liệu chuyến đi
+DQ-R02,chuyen_di.gia_cuoc_vnd,Chính xác,0 dòng/ngày,chan,1,Trưởng khối Vận hành,12,Giám đốc Kinh doanh; Trưởng khối Tài chính
+DQ-R03,chuyen_di.trang_thai,Hợp lệ,0 dòng/ngày,cach_ly,1,Trưởng khối Vận hành,12,Giám đốc Kinh doanh; Nhóm Khoa học dữ liệu
+DQ-R04,chuyen_di.trang_thai,Đầy đủ,0 dòng/ngày,canh_bao,2,Trưởng khối Vận hành,24,Steward dữ liệu chuyến đi; Giám đốc Kinh doanh
+DQ-R05,chuyen_di.tai_xe_id,Đầy đủ,0 dòng/ngày,cach_ly,1,Trưởng khối Vận hành,12,Nhóm Khoa học dữ liệu; Steward dữ liệu chuyến đi
+DQ-R06,chuyen_di.tai_xe_id,Hợp lệ,0 dòng/ngày,cach_ly,1,Trưởng khối Vận hành,12,Nhóm Khoa học dữ liệu; Steward dữ liệu chuyến đi
+DQ-R07,chuyen_di.kenh,Hợp lệ,0 dòng/ngày,cach_ly,2,Trưởng khối Vận hành,24,Giám đốc Kinh doanh; Marketing
+DQ-R08,chuyen_di.chuyen_id,Duy nhất,0 dòng thừa/ngày,cach_ly,1,Trưởng khối Vận hành,12,Giám đốc Kinh doanh; Trưởng khối Tài chính
+DQ-R09,chuyen_di.ghi_nhan_luc,Kịp thời,0 dòng/ngày,canh_bao,2,Trưởng khối Vận hành,24,Steward dữ liệu chuyến đi; Giám đốc Kinh doanh
+DQ-R10,chuyen_di.ket_thuc_luc,Nhất quán,0 dòng/ngày,cach_ly,2,Trưởng khối Vận hành,24,Giám đốc Kinh doanh; Nhóm Khoa học dữ liệu
+DQ-R11,thanh_toan.don_vi,Hợp lệ,0 dòng/ngày,chan,1,Trưởng khối Tài chính,12,Giám đốc Kinh doanh; Steward dữ liệu doanh thu
+DQ-R12,thanh_toan.so_tien,Nhất quán,0 dòng/ngày,chan,1,Trưởng khối Tài chính,12,Giám đốc Kinh doanh; Trưởng khối Vận hành
+DQ-R13,thanh_toan.chuyen_id,Nhất quán,0 dòng/ngày,cach_ly,1,Trưởng khối Tài chính,12,Steward dữ liệu doanh thu; Trưởng khối Vận hành
