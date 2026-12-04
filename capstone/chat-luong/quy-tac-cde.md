@@ -298,6 +298,8 @@ WHERE t.trang_thai = 'thanh_cong'
 
 **Nguồn:** Antigravity (Gemini 4 Neon) nháp bằng `caseco-dq-rule`, nhóm tách riêng từ DQ-R12 và chốt ngưỡng · **Hành động khi trượt:** cách ly
 
+Lý do giữ quy tắc dù tuần 48 trả về `0`: trong `03_doanh_thu_theo_kenh.sql`, `stg_thanh_toan` được ghép qua `LEFT JOIN ... ON t.chuyen_id = c.chuyen_id` nên mọi thanh toán mồ côi sẽ rơi khỏi phép `JOIN` và biến mất âm thầm khỏi `doanh_thu_theo_kenh.doanh_thu_vnd`; kết quả `0` ở tuần 48 chỉ cho thấy tuần này sạch lỗi tham chiếu chứ không bảo đảm các tuần sau (hoặc tuần ẩn) không phát sinh, nên quy tắc toàn vẹn khóa ngoại này vẫn cần chạy hằng ngày để chặn rò rỉ doanh thu ngay khi xảy ra.
+
 ```sql
 SELECT COUNT(*)
 FROM thanh_toan AS t
